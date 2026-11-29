@@ -72,7 +72,7 @@ class _ParabensSheetState extends ConsumerState<_ParabensSheet> {
               maxLines: 8,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                labelText: 'Mensagem (podes alterar)',
+                labelText: 'Mensagem (pode alterar)',
                 helperText: '{primeiro_nome} é trocado pelo nome da paciente',
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
@@ -195,7 +195,7 @@ class AniversariosPage extends ConsumerWidget {
                 ],
                 const SizedBox(height: 8),
                 const Text(
-                  'A Aura avisa-te quando a abres. A mensagem abre no WhatsApp ou no e-mail, e tens de carregar em enviar.',
+                  'A Aura avisa quando é aberta. A mensagem abre no WhatsApp ou no e-mail; basta carregar em enviar.',
                   style: TextStyle(color: AuraCores.textoSuave, fontSize: 13),
                 ),
               ],

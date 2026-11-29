@@ -92,7 +92,7 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
         title: const Text('Partilhar ficha'),
         content: Text(
           'Esta ficha contém dados de saúde${comFotos ? ' e fotografias' : ''}. '
-          'Partilha apenas com autorização do paciente e por um canal que consideres seguro.',
+          'Partilhe apenas com autorização do paciente e por um canal que considere seguro.',
         ),
         actions: [
           TextButton(

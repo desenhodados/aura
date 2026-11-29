@@ -32,7 +32,7 @@ class LegalPage extends ConsumerWidget {
               nomeFicheiro: nome,
               assunto: 'Aura - $_titulo',
               corpo: 'Segue em anexo: $_titulo da aplicação Aura.',
-              aviso: 'Vais partilhar o documento "$_titulo". Não contém dados '
+              aviso: 'Vai partilhar o documento "$_titulo". Não contém dados '
                   'de pacientes.',
               gerar: () => gerarPdfDocumento(
                 titulo: _titulo.toUpperCase(),

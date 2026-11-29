@@ -119,7 +119,7 @@ class _ConsultaObSheetState extends ConsumerState<ConsultaObSheet> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar a consulta. Tenta de novo.', e, st);
+          'Não foi possível guardar a consulta. Tente de novo.', e, st);
     }
   }
 
@@ -198,7 +198,7 @@ class _ConsultaObSheetState extends ConsumerState<ConsultaObSheet> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: imc == null
-                            ? const Text('IMC: indica o peso e a altura')
+                            ? const Text('IMC: indique o peso e a altura')
                             : Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

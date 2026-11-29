@@ -58,7 +58,7 @@ class _AssinarConsentTratPageState
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar o consentimento. Tenta de novo.', e, st);
+          'Não foi possível guardar o consentimento. Tente de novo.', e, st);
     }
   }
 
@@ -275,7 +275,7 @@ class _AssinarConsentTratPageState
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      'Para guardar: marca a declaração e assina.',
+                      'Para guardar: marque a declaração e assine.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AuraCores.textoSuave),
                     ),

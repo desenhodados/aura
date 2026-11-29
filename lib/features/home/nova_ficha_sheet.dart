@@ -121,7 +121,7 @@ class _NovaFichaSheetState extends ConsumerState<NovaFichaSheet> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar a identificação. Tenta de novo.', e, st);
+          'Não foi possível guardar a identificação. Tente de novo.', e, st);
     }
   }
 
@@ -184,7 +184,7 @@ class _NovaFichaSheetState extends ConsumerState<NovaFichaSheet> {
                   decoration: const InputDecoration(
                       labelText: 'Nome', border: OutlineInputBorder()),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Indica o nome' : null,
+                      (v == null || v.trim().isEmpty) ? 'Indique o nome' : null,
                 ),
                 espaco,
                 InkWell(

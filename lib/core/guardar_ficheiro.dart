@@ -33,7 +33,7 @@ Future<bool> guardarNumaPasta(Uint8List bytes, String nome) async {
     return true;
   }
   final caminho = await FilePicker.platform.saveFile(
-    dialogTitle: 'Escolhe a pasta para guardar o backup',
+    dialogTitle: 'Escolha a pasta para guardar o backup',
     fileName: nome,
     bytes: bytes,
   );

@@ -71,7 +71,7 @@ class HomePage extends ConsumerWidget {
                     padding: EdgeInsets.all(32),
                     child: Text(
                       'Não foi possível carregar a lista de pacientes. '
-                      'Fecha e volta a abrir a app.',
+                      'Feche e volte a abrir a app.',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -246,7 +246,7 @@ class _EstadoVazio extends StatelessWidget {
                   style: fonteTitulo.copyWith(fontSize: 22)),
               const SizedBox(height: 6),
               const Text(
-                'Toca em "Nova ficha" para registar a primeira avaliação.',
+                'Toque em "Nova ficha" para registar a primeira avaliação.',
                 textAlign: TextAlign.center,
               ),
             ],
@@ -283,10 +283,10 @@ class _AvisoCopia extends ConsumerWidget {
           leading: Icon(Icons.warning_amber_rounded, color: context.alertaCor),
           title: Text(
               dias == null
-                  ? 'Ainda não fizeste cópia de segurança'
+                  ? 'Ainda não fez cópia de segurança'
                   : 'Última cópia há $dias dias',
               style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: const Text('Se perderes o telemóvel, perdes as fichas.'),
+          subtitle: const Text('Se perder o telemóvel, perde as fichas.'),
           trailing: TextButton(
             onPressed: () => context.abrir('/copia'),
             child: const Text('Fazer agora'),

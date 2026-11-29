@@ -51,7 +51,7 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
     } catch (e, st) {
       if (mounted) {
         await avisarErro(context,
-            'Não foi possível guardar a assinatura. Tenta de novo.', e, st);
+            'Não foi possível guardar a assinatura. Tente de novo.', e, st);
       }
     } finally {
       if (mounted) setState(() => _aGuardar = false);

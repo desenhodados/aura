@@ -13,7 +13,7 @@ class PdfPartilhavel extends StatelessWidget {
     required this.assunto,
     required this.corpo,
     this.aviso =
-        'Este documento contém dados de saúde. Partilha apenas com autorização do paciente e por um canal que consideres seguro.',
+        'Este documento contém dados de saúde. Partilhe apenas com autorização do paciente e por um canal que considere seguro.',
   });
 
   final Future<Uint8List> Function() gerar;

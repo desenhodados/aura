@@ -105,7 +105,7 @@ class _FotosPageState extends ConsumerState<FotosPage>
         } catch (e, st) {
           if (mounted) {
             await avisarErro(context,
-                'Não foi possível guardar a fotografia. Tenta de novo.', e, st);
+                'Não foi possível guardar a fotografia. Tente de novo.', e, st);
           }
           return;
         }
