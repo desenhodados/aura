@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import '../core/medico.dart' show marcarMedicoAntigo;
 import 'models.dart';
 import 'modelos_padrao.dart';
 
@@ -62,8 +63,45 @@ class Repositorio {
       tratamentos: await caixa('tratamentos'),
     );
     await r._semearModelos();
+    await r._migrarModelosMedico();
     return r;
   }
+
+  /// Uma vez: os modelos guardados no telemóvel tinham o nome da
+  /// Dra. Clara Jorge escrito no texto. Passam a usar marcadores
+  /// ({nome_medico}, {cedula}...), preenchidos com os dados do médico/a.
+  Future<void> _migrarModelosMedico({bool forcar = false}) async {
+    if (!forcar && _meta.get('modelosMedicoV1') == '1') return;
+    for (final k in _modelos.keys.toList()) {
+      final m = Modelo.fromJson(_m(_modelos.get(k)!));
+      final novo = marcarMedicoAntigo(m.texto);
+      if (novo != m.texto) {
+        await _modelos.put(
+            k,
+            jsonEncode(Modelo(
+              id: m.id,
+              tipo: m.tipo,
+              titulo: m.titulo,
+              tituloDoc: m.tituloDoc,
+              texto: novo,
+              atualizadoEm: m.atualizadoEm,
+            ).toJson()));
+      }
+    }
+    await _meta.put('modelosMedicoV1', '1');
+  }
+
+  // ---------- dados do médico/a ----------
+  PerfilMedico? get perfilMedico {
+    final s = _meta.get('perfilMedico');
+    return s == null ? null : PerfilMedico.fromJson(_m(s));
+  }
+
+  Stream<PerfilMedico?> perfilMedicoStream() =>
+      _observar<PerfilMedico?>(_meta, () => perfilMedico);
+
+  Future<void> guardarPerfilMedico(PerfilMedico p) =>
+      _meta.put('perfilMedico', jsonEncode(p.toJson()));
 
   /// Na primeira vez, cria os modelos de consentimento e de recomendações.
   Future<void> _semearModelos({bool forcar = false}) async {
@@ -420,6 +458,7 @@ class Repositorio {
       'consentimentosTrat': _consTrat.values.map(_m).toList(),
       'tratamentosRealizados': _tratamentos.values.map(_m).toList(),
       'assinaturaMedica': _meta.get('assinaturaMedica'),
+      'perfilMedico': _meta.get('perfilMedico'),
       'blobs': blobs,
     };
   }
@@ -476,9 +515,15 @@ class Repositorio {
     if (ass != null && blobs.containsKey(ass)) {
       await _meta.put('assinaturaMedica', ass);
     }
+    final perfil = d['perfilMedico'] as String?;
+    if (perfil != null && (substituir || _meta.get('perfilMedico') == null)) {
+      await _meta.put('perfilMedico', perfil);
+    }
     _cache.clear();
     // cópias antigas não têm modelos: repõe os originais
     if (_modelos.isEmpty) await _semearModelos(forcar: true);
+    // cópias antigas podem ter modelos com o nome escrito no texto
+    await _migrarModelosMedico(forcar: true);
   }
 
   // ---------- ficheiros (fotos, assinaturas) ----------

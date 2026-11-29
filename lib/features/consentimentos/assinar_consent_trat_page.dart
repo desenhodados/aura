@@ -85,7 +85,8 @@ class _AssinarConsentTratPageState
       }
     }
 
-    final texto = substituirMarcadores(m.texto, p, agora);
+    final medico = repo.perfilMedico;
+    final texto = substituirMarcadores(m.texto, p, agora, medico: medico);
     final dn = p.dataNascimento == null
         ? ''
         : DateFormat('dd/MM/yyyy').format(p.dataNascimento!);
@@ -93,7 +94,8 @@ class _AssinarConsentTratPageState
 
     final hash = sha256.convert([
       ...utf8.encode(
-          '${m.tituloDoc}|$texto|${p.nome}|$dn|$cc|${agora.toIso8601String()}'),
+          '${m.tituloDoc}|$texto|${p.nome}|$dn|$cc|${agora.toIso8601String()}'
+          '${medico == null ? '' : '|${medico.identificacao}'}'),
       ...png,
     ]).toString();
 
@@ -111,6 +113,7 @@ class _AssinarConsentTratPageState
       caminhoAssinatura: 'assinatura_ct_$id',
       caminhoAssinaturaMedica: chaveMedica,
       hashDocumento: hash,
+      medicoTxt: medico?.identificacao,
     ));
 
     if (mounted) {
@@ -144,7 +147,8 @@ class _AssinarConsentTratPageState
               return const Center(child: Text('Modelo não encontrado.'));
             }
             final hoje = DateTime.now();
-            final texto = substituirMarcadores(m.texto, p, hoje);
+            final texto = substituirMarcadores(m.texto, p, hoje,
+                medico: ref.watch(perfilMedicoProvider).valueOrNull);
             final dn = p.dataNascimento == null
                 ? '______________'
                 : DateFormat('dd/MM/yyyy').format(p.dataNascimento!);
@@ -236,7 +240,9 @@ class _AssinarConsentTratPageState
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text('Assinatura do Médico/a',
+                Text(
+                    'Assinatura do Médico/a'
+                    '${ref.watch(perfilMedicoProvider).valueOrNull == null ? '' : ' · ${ref.watch(perfilMedicoProvider).valueOrNull!.nomeComTitulo}'}',
                     style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(

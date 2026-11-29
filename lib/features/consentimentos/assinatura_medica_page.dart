@@ -6,7 +6,7 @@ import '../../core/interacao.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 
-/// A assinatura da médica é guardada uma vez e usada em todos os consentimentos.
+/// A assinatura do médico/a é guardada uma vez e usada em todos os consentimentos.
 class AssinaturaMedicaPage extends ConsumerStatefulWidget {
   const AssinaturaMedicaPage({super.key});
   @override
@@ -45,7 +45,7 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
         _sig.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Assinatura da médica guardada')));
+              const SnackBar(content: Text('Assinatura guardada')));
         }
       }
     } catch (e, st) {
@@ -65,7 +65,7 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
       alterado: _sig.isNotEmpty && !_aGuardar,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Assinatura da médica',
+          title: Text('A sua assinatura',
               style: fonteTitulo.copyWith(fontSize: 20)),
         ),
         body: ListView(

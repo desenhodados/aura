@@ -67,7 +67,7 @@ class ConsentimentosTratPage extends ConsumerWidget {
               PopupMenuItem(
                   value: 'modelos', child: Text('Modelos de documentos')),
               PopupMenuItem(
-                  value: 'assinatura', child: Text('Assinatura da médica')),
+                  value: 'assinatura', child: Text('A sua assinatura')),
             ],
           ),
         ],
@@ -81,8 +81,7 @@ class ConsentimentosTratPage extends ConsumerWidget {
               child: ListTile(
                 dense: true,
                 leading: Icon(Icons.draw_outlined, color: context.alertaCor),
-                title: const Text(
-                    'A assinatura da médica ainda não está guardada'),
+                title: const Text('A sua assinatura ainda não está guardada'),
                 trailing: TextButton(
                   onPressed: () => context.abrir('/assinatura-medica'),
                   child: const Text('Guardar'),

@@ -68,6 +68,7 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
       }
     }
     return gerarPdfFicha(
+      medico: repo.perfilMedico,
       p,
       dadosDe(f),
       tratamentosDe(f),
@@ -129,11 +130,13 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
     final podeFotos =
         (c?.valido ?? false) && (fotos.isNotEmpty || p?.fotoPerfil != null);
     final comFotos = podeFotos && _incluirFotos;
-    final temNotasOb = (ref.watch(consultasObesidadeProvider(widget.id)).valueOrNull ?? [])
-        .any((c) => c.notas.isNotEmpty);
+    final temNotasOb =
+        (ref.watch(consultasObesidadeProvider(widget.id)).valueOrNull ?? [])
+            .any((c) => c.notas.isNotEmpty);
 
     final nConsTrat =
-        (ref.watch(consentimentosTratProvider(widget.id)).valueOrNull ?? []).length;
+        (ref.watch(consentimentosTratProvider(widget.id)).valueOrNull ?? [])
+            .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -146,14 +149,16 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
                 if (podeFotos)
                   SwitchListTile(
                     dense: true,
-                    title: Text('Incluir fotografias (${fotos.length + (p.fotoPerfil != null ? 1 : 0)})'),
+                    title: Text(
+                        'Incluir fotografias (${fotos.length + (p.fotoPerfil != null ? 1 : 0)})'),
                     value: _incluirFotos,
                     onChanged: (v) => setState(() => _incluirFotos = v),
                   ),
                 if (nConsTrat > 0)
                   SwitchListTile(
                     dense: true,
-                    title: Text('Incluir consentimentos de tratamento ($nConsTrat)'),
+                    title: Text(
+                        'Incluir consentimentos de tratamento ($nConsTrat)'),
                     subtitle: const Text('Com texto completo e assinaturas.'),
                     value: _incluirConsTrat,
                     onChanged: (v) => setState(() => _incluirConsTrat = v),
@@ -161,8 +166,10 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
                 if (temNotasOb)
                   SwitchListTile(
                     dense: true,
-                    title: const Text('Incluir notas das consultas de obesidade'),
-                    subtitle: const Text('São notas pessoais: por defeito ficam de fora.'),
+                    title:
+                        const Text('Incluir notas das consultas de obesidade'),
+                    subtitle: const Text(
+                        'São notas pessoais: por defeito ficam de fora.'),
                     value: _notasObesidade,
                     onChanged: (v) => setState(() => _notasObesidade = v),
                   ),
@@ -189,7 +196,8 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
                     build: (_) => _gerar(p, f, c, fotos, comFotos),
                     pdfFileName: _nomeFicheiro(p),
                     shareActionExtraSubject: 'Ficha de avaliação - ${p.nome}',
-                    shareActionExtraBody: 'Segue em anexo a ficha de avaliação.',
+                    shareActionExtraBody:
+                        'Segue em anexo a ficha de avaliação.',
                     canChangeOrientation: false,
                     canChangePageFormat: false,
                     canDebug: false,

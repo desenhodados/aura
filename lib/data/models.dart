@@ -118,7 +118,8 @@ class Ficha {
   factory Ficha.fromJson(Map<String, dynamic> j) => Ficha(
         pacienteId: j['pacienteId'] as String,
         dadosJson: j['dadosJson'] as String? ?? '{}',
-        tratamentosPropostosJson: j['tratamentosPropostosJson'] as String? ?? '[]',
+        tratamentosPropostosJson:
+            j['tratamentosPropostosJson'] as String? ?? '[]',
         atualizadaEm: DateTime.parse(j['atualizadaEm'] as String),
       );
 }
@@ -267,7 +268,8 @@ class ConsultaObesidade {
         'notas': notas,
       };
 
-  factory ConsultaObesidade.fromJson(Map<String, dynamic> j) => ConsultaObesidade(
+  factory ConsultaObesidade.fromJson(Map<String, dynamic> j) =>
+      ConsultaObesidade(
         id: j['id'] as String,
         pacienteId: j['pacienteId'] as String,
         data: DateTime.parse(j['data'] as String),
@@ -349,6 +351,7 @@ class ConsentimentoTratamento {
     required this.caminhoAssinatura,
     this.caminhoAssinaturaMedica,
     this.hashDocumento,
+    this.medicoTxt,
   });
   final String id;
   final String pacienteId;
@@ -364,6 +367,10 @@ class ConsentimentoTratamento {
   final String? caminhoAssinaturaMedica;
   final String? hashDocumento;
 
+  /// Quem assinou como médico/a, no momento da assinatura
+  /// (ex.: "Dra. Clara Jorge · Cédula profissional nº 57166").
+  final String? medicoTxt;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'pacienteId': pacienteId,
@@ -378,6 +385,7 @@ class ConsentimentoTratamento {
         'caminhoAssinatura': caminhoAssinatura,
         'caminhoAssinaturaMedica': caminhoAssinaturaMedica,
         'hashDocumento': hashDocumento,
+        if (medicoTxt != null) 'medicoTxt': medicoTxt,
       };
 
   factory ConsentimentoTratamento.fromJson(Map<String, dynamic> j) =>
@@ -395,9 +403,9 @@ class ConsentimentoTratamento {
         caminhoAssinatura: j['caminhoAssinatura'] as String,
         caminhoAssinaturaMedica: j['caminhoAssinaturaMedica'] as String?,
         hashDocumento: j['hashDocumento'] as String?,
+        medicoTxt: j['medicoTxt'] as String?,
       );
 }
-
 
 /// Tratamento já realizado (data, material, lote, técnica, resultado, rótulo).
 class TratamentoRealizado {
@@ -447,5 +455,68 @@ class TratamentoRealizado {
         tecnica: j['tecnica'] as String? ?? '',
         resultado: j['resultado'] as String? ?? '',
         rotuloFoto: j['rotuloFoto'] as String?,
+      );
+}
+
+/// Dados do médico/a que usa a app. Pedidos no primeiro arranque e usados
+/// em todos os documentos (consentimentos, recomendações, PDFs).
+class PerfilMedico {
+  const PerfilMedico({
+    required this.nome,
+    required this.feminino,
+    required this.cedula,
+    this.clinica,
+    this.telefone,
+    this.email,
+  });
+
+  /// Nome sem título, ex.: "Clara Jorge".
+  final String nome;
+
+  /// true = Médica / Dra.; false = Médico / Dr.
+  final bool feminino;
+
+  /// Nº da cédula profissional (Ordem dos Médicos).
+  final String cedula;
+  final String? clinica;
+  final String? telefone;
+  final String? email;
+
+  String get titulo => feminino ? 'Dra.' : 'Dr.';
+  String get profissao => feminino ? 'Médica' : 'Médico';
+
+  /// "Dra. Clara Jorge"
+  String get nomeComTitulo => '$titulo $nome';
+
+  /// "Dra. Clara Jorge · Cédula profissional nº 57166"
+  String get identificacao => '$nomeComTitulo · Cédula profissional nº $cedula';
+
+  /// "912 345 678 · clara@mail.pt" (só o que estiver preenchido)
+  String get contactos => [
+        if ((telefone ?? '').trim().isNotEmpty) telefone!.trim(),
+        if ((email ?? '').trim().isNotEmpty) email!.trim(),
+      ].join(' · ');
+
+  /// Responsável pelo tratamento dos dados (consentimento de imagens).
+  String get responsavel => (clinica ?? '').trim().isEmpty
+      ? identificacao
+      : '${clinica!.trim()} · $identificacao';
+
+  Map<String, dynamic> toJson() => {
+        'nome': nome,
+        'feminino': feminino,
+        'cedula': cedula,
+        'clinica': clinica,
+        'telefone': telefone,
+        'email': email,
+      };
+
+  factory PerfilMedico.fromJson(Map<String, dynamic> j) => PerfilMedico(
+        nome: j['nome'] as String? ?? '',
+        feminino: j['feminino'] as bool? ?? true,
+        cedula: j['cedula'] as String? ?? '',
+        clinica: j['clinica'] as String?,
+        telefone: j['telefone'] as String?,
+        email: j['email'] as String?,
       );
 }

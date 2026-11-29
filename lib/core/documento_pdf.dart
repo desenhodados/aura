@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import '../features/consent/consent_texto.dart' show clinicaResponsavel;
+import '../data/models.dart';
 import 'texto_doc.dart';
 
 const _rosa = PdfColor.fromInt(0xFFC9788A);
@@ -24,6 +24,7 @@ List<pw.Widget> conteudoDocumento({
   Uint8List? assinaturaMedica,
   String? codigo,
   List<Uint8List> imagens = const [],
+  String? medicoTxt,
 }) {
   final fmt = DateFormat('dd/MM/yyyy');
   final blocos = blocosDe(texto);
@@ -42,7 +43,9 @@ List<pw.Widget> conteudoDocumento({
             pw.Container(height: 0.6, color: PdfColors.grey700),
             pw.SizedBox(height: 3),
             pw.Text(rotulo,
-                style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey800)),
+                textAlign: pw.TextAlign.center,
+                style: const pw.TextStyle(
+                    fontSize: 8.5, color: PdfColors.grey800)),
           ],
         ),
       );
@@ -61,7 +64,8 @@ List<pw.Widget> conteudoDocumento({
           text: pw.TextSpan(children: [
             pw.TextSpan(
                 text: '$r: ',
-                style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                style:
+                    pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
             pw.TextSpan(
                 text: v.isEmpty ? '______________________' : v,
                 style: const pw.TextStyle(fontSize: 10)),
@@ -77,7 +81,8 @@ List<pw.Widget> conteudoDocumento({
           style: pw.TextStyle(
             fontSize: 9.5,
             lineSpacing: 2,
-            fontWeight: ehTituloBloco(b) ? pw.FontWeight.bold : pw.FontWeight.normal,
+            fontWeight:
+                ehTituloBloco(b) ? pw.FontWeight.bold : pw.FontWeight.normal,
           ),
         ),
       ),
@@ -102,21 +107,27 @@ List<pw.Widget> conteudoDocumento({
         children: [
           pw.SizedBox(height: 18),
           pw.Text('Data: ${data == null ? '__ / __ / ____' : fmt.format(data)}',
-              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+              style:
+                  pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 8),
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
-              caixaAssinatura('Assinatura do Médico/a', assinaturaMedica),
-              pw.SizedBox(width: 30),
               caixaAssinatura(
-                  'Assinatura do paciente/Representante legal', assinaturaPaciente),
+                  (medicoTxt ?? '').isEmpty
+                      ? 'Assinatura do Médico/a'
+                      : 'Assinatura do Médico/a\n$medicoTxt',
+                  assinaturaMedica),
+              pw.SizedBox(width: 30),
+              caixaAssinatura('Assinatura do paciente/Representante legal',
+                  assinaturaPaciente),
             ],
           ),
           if (codigo != null && codigo.isNotEmpty) ...[
             pw.SizedBox(height: 8),
             pw.Text('Código de verificação: $codigo',
-                style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey600)),
+                style: const pw.TextStyle(
+                    fontSize: 7.5, color: PdfColors.grey600)),
           ],
         ],
       ),
@@ -138,6 +149,8 @@ Future<Uint8List> gerarPdfDocumento({
   String? codigo,
   List<Uint8List> imagens = const [],
   String? rodape,
+  PerfilMedico? medico,
+  String? medicoTxt,
 }) async {
   final doc = pw.Document(title: titulo, author: 'Aura');
 
@@ -159,9 +172,9 @@ Future<Uint8List> gerarPdfDocumento({
         crossAxisAlignment: pw.CrossAxisAlignment.end,
         children: [
           pw.Text('AURA',
-              style: pw.TextStyle(fontSize: 18, letterSpacing: 5, color: _rosa)),
-          pw.Text(clinicaResponsavel.startsWith('[') ? '' : clinicaResponsavel,
-              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+              style:
+                  pw.TextStyle(fontSize: 18, letterSpacing: 5, color: _rosa)),
+          cabecalhoMedico(medico),
         ],
       ),
       pw.Divider(color: _dourado),
@@ -176,9 +189,30 @@ Future<Uint8List> gerarPdfDocumento({
         assinaturaMedica: assinaturaMedica,
         codigo: codigo,
         imagens: imagens,
+        medicoTxt: medicoTxt,
       ),
     ],
   ));
 
   return doc.save();
+}
+
+/// Canto superior direito dos PDFs: clínica, médico/a, cédula e contactos.
+pw.Widget cabecalhoMedico(PerfilMedico? m) {
+  if (m == null) return pw.SizedBox();
+  const estilo = pw.TextStyle(fontSize: 8.5, color: PdfColors.grey700);
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.end,
+    children: [
+      if ((m.clinica ?? '').trim().isNotEmpty)
+        pw.Text(m.clinica!.trim(),
+            style: pw.TextStyle(
+                fontSize: 9.5,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColors.grey800)),
+      pw.Text(m.nomeComTitulo, style: estilo),
+      pw.Text('Cédula profissional nº ${m.cedula}', style: estilo),
+      if (m.contactos.isNotEmpty) pw.Text(m.contactos, style: estilo),
+    ],
+  );
 }

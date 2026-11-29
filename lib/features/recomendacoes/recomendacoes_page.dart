@@ -9,7 +9,6 @@ import '../../core/providers.dart';
 import '../../core/texto_doc.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
-import '../consent/consent_texto.dart' show clinicaResponsavel;
 import '../../core/interacao.dart';
 
 /// No fim da consulta: escolhe o tratamento, ajusta o texto e envia por
@@ -44,15 +43,27 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
     setState(() {
       _sel = m?.id ?? _livre;
       _tituloDoc = m?.tituloDoc ?? _tituloGenerico;
-      _texto.text =
-          m == null ? '' : substituirMarcadores(m.texto, p, DateTime.now());
+      _texto.text = m == null
+          ? ''
+          : substituirMarcadores(m.texto, p, DateTime.now(),
+              medico: ref.read(repoProvider).perfilMedico);
     });
   }
 
   bool get _pronto => _sel != null && _texto.text.trim().isNotEmpty;
 
-  String get _assinatura =>
-      clinicaResponsavel.startsWith('[') ? '' : '\n\n$clinicaResponsavel';
+  /// Assinatura no fim das mensagens: nome, clínica e contactos.
+  String get _assinatura {
+    final m = ref.read(repoProvider).perfilMedico;
+    if (m == null) return '';
+    return [
+      '',
+      '',
+      m.nomeComTitulo,
+      if ((m.clinica ?? '').trim().isNotEmpty) m.clinica!.trim(),
+      if (m.contactos.isNotEmpty) m.contactos,
+    ].join('\n');
+  }
 
   String _paraWhatsApp(Paciente p) {
     final corpo = blocosDe(_texto.text)
@@ -119,6 +130,7 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
                   ('Data', DateFormat('dd/MM/yyyy').format(hoje)),
                 ],
                 rodape: 'Aura · ${p.nome} · recomendações pós-tratamento',
+                medico: ref.read(repoProvider).perfilMedico,
               ),
             ),
           ),

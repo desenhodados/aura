@@ -291,7 +291,11 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
                   const Text(
                     'Dicas: separa os parágrafos com uma linha em branco. '
                     'Uma linha só em MAIÚSCULAS passa a título. '
-                    'Podes usar {nome}, {primeiro_nome} e {data}, que são substituídos pelos dados do paciente.',
+                    'Podes usar {nome}, {primeiro_nome} e {data}, que são substituídos pelos dados do paciente, '
+                    'e os dados do médico/a (Configurações > Os seus dados): '
+                    '{nome_medico}, {a_dra} ("a Dra."/"o Dr."), {A_dra}, {a_medica} ("a médica"/"o médico"), '
+                    '{A_medica}, {da_medica}, {pela_medica}, {ela} ("ela"/"ele"), {cedula}, {clinica}, '
+                    '{telefone_medico} e {email_medico}.',
                     style: TextStyle(color: AuraCores.textoSuave, fontSize: 13),
                   ),
                   const SizedBox(height: 16),

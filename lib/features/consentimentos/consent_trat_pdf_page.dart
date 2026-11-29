@@ -75,6 +75,8 @@ class _ConsentTratPdfPageState extends ConsumerState<ConsentTratPdfPage> {
                     ? c.hashDocumento!.substring(0, 16)
                     : null,
                 rodape: 'Aura · ${c.nomePaciente} · ${c.titulo}',
+                medico: repo.perfilMedico,
+                medicoTxt: c.medicoTxt,
               );
             },
           );

@@ -41,6 +41,7 @@ class ConfiguracoesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final modo = ref.watch(temaModoProvider);
     final ultima = ref.watch(ultimaCopiaProvider).valueOrNull;
+    final perfil = ref.watch(perfilMedicoProvider).valueOrNull;
     final fmt = DateFormat('dd/MM/yyyy HH:mm');
 
     return Scaffold(
@@ -74,6 +75,14 @@ class ConfiguracoesPage extends ConsumerWidget {
           // ---------- Documentos (APENAS UMA VEZ) ----------
           _seccao('Documentos'),
           _item(
+            icone: Icons.badge_outlined,
+            titulo: 'Os seus dados',
+            subtitulo: perfil == null
+                ? 'Nome, cédula profissional, clínica e contactos'
+                : perfil.identificacao,
+            onTap: () => context.abrir('/perfil'),
+          ),
+          _item(
             icone: Icons.description_outlined,
             titulo: 'Modelos de documentos',
             subtitulo:
@@ -82,7 +91,7 @@ class ConfiguracoesPage extends ConsumerWidget {
           ),
           _item(
             icone: Icons.draw_outlined,
-            titulo: 'Assinatura da médica',
+            titulo: 'A sua assinatura',
             subtitulo: 'Guardada uma vez e usada nos consentimentos',
             onTap: () => context.abrir('/assinatura-medica'),
           ),
