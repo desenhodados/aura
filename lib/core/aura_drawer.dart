@@ -4,7 +4,8 @@ import 'aura_simbolo.dart';
 import 'tema.dart';
 import 'versao.dart';
 
-/// Menu lateral: Aniversários, Configurações, Feedback, Sobre nós e a versão.
+/// Menu lateral: Aniversários, Configurações, Feedback, Sobre nós,
+/// Privacidade, Termos e a versão.
 class AuraDrawer extends StatelessWidget {
   const AuraDrawer({super.key});
 
@@ -77,6 +78,16 @@ class AuraDrawer extends StatelessWidget {
                       leading: const Icon(Icons.info_outline),
                       title: const Text('Sobre nós'),
                       onTap: () => _ir(context, '/sobre'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.privacy_tip_outlined),
+                      title: const Text('Política de Privacidade'),
+                      onTap: () => _ir(context, '/privacidade'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.gavel_outlined),
+                      title: const Text('Termos de Utilização'),
+                      onTap: () => _ir(context, '/termos'),
                     ),
                   ],
                 ),

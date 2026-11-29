@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/aura_simbolo.dart';
 import '../../core/tema.dart';
 import '../../core/versao.dart';
+import '../legal/legal_page.dart';
 
 class SobrePage extends StatelessWidget {
   const SobrePage({super.key});
@@ -94,7 +95,9 @@ class SobrePage extends StatelessWidget {
               'clínica e o conteúdo dos documentos são do profissional de saúde.',
               style: TextStyle(color: AuraCores.textoSuave, height: 1.4),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            const LigacoesLegais(),
+            const SizedBox(height: 8),
             Center(
               child: Text('Versão $versaoApp',
                   style: const TextStyle(color: AuraCores.textoSuave)),
