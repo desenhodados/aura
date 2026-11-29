@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
+import '../../core/aura_simbolo.dart';
 import '../../core/interacao.dart';
 import '../../core/medico.dart';
 import '../../core/providers.dart';
@@ -9,8 +10,11 @@ import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../legal/legal_page.dart';
 
-/// Dados do médico/a: pedidos no primeiro arranque ([inicio] = true) e
-/// editáveis depois em Configurações. Usados em todos os documentos.
+/// Dados do médico/a.
+///
+/// No primeiro arranque ([inicio] = true) é um assistente em dois passos:
+/// 1. dados profissionais; 2. assinatura (opcional, pode ficar para depois).
+/// Em Configurações ([inicio] = false) só edita os dados.
 class PerfilPage extends ConsumerStatefulWidget {
   const PerfilPage({super.key, this.inicio = false});
   final bool inicio;
@@ -27,9 +31,16 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   late final TextEditingController _email;
   bool? _feminino;
   bool _aGuardar = false;
-  bool _tentou = false; // já carregou em Guardar (para mostrar avisos)
+  bool _tentou = false; // já tentou avançar/guardar (para mostrar avisos)
+  int _passo = 0; // só no primeiro arranque: 0 = dados, 1 = assinatura
+  final _scroll = ScrollController();
 
-  // Assinatura (só no primeiro arranque; depois faz-se em Configurações).
+  /// Muda de passo e volta ao topo da página.
+  void _irParaPasso(int passo) {
+    setState(() => _passo = passo);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   final _sig = SignatureController(
     penStrokeWidth: 3,
     penColor: Colors.black,
@@ -73,6 +84,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
       c.dispose();
     }
     _sig.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -92,18 +104,28 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
           email: _opcional(_email),
         );
 
-  Future<void> _guardar() async {
-    if (_aGuardar) return;
+  /// Valida os dados profissionais e mostra os avisos.
+  bool _validarDados() {
     setState(() => _tentou = true);
-    final valido = _form.currentState!.validate();
-    if (_feminino == null) return; // mostra o aviso "Escolhe uma opção"
-    if (!valido) return;
+    final valido = _form.currentState?.validate() ?? false;
+    return valido && _feminino != null;
+  }
+
+  void _continuar() {
+    if (!_validarDados()) return;
+    FocusScope.of(context).unfocus();
+    _irParaPasso(1);
+  }
+
+  /// Guarda os dados (e a assinatura, se [comAssinatura] e existir).
+  Future<void> _guardar({bool comAssinatura = false}) async {
+    if (_aGuardar) return;
+    if (!widget.inicio && !_validarDados()) return;
     setState(() => _aGuardar = true);
     try {
       final repo = ref.read(repoProvider);
       await repo.guardarPerfilMedico(_perfil!);
-      // assinatura feita no ecrã de boas-vindas (opcional)
-      if (widget.inicio && _sig.isNotEmpty) {
+      if (comAssinatura && _sig.isNotEmpty) {
         final png = await _sig.toPngBytes();
         if (png != null) await repo.guardarAssinaturaMedica(png);
       }
@@ -119,89 +141,141 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(
-          context, 'Não foi possível guardar os dados. Tenta de novo.', e, st);
+          context, 'Não foi possível guardar os dados. Tente de novo.', e, st);
     }
   }
 
-  Widget _seccaoAssinatura() => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              const Expanded(
-                child: Text('A sua assinatura (opcional)',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
-              TextButton.icon(
-                onPressed: _sig.isEmpty ? null : _sig.clear,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Limpar'),
-              ),
-            ],
-          ),
-          const Text(
-            'Aparece nos consentimentos informados. Podes fazê-la agora ou '
-            'mais tarde em Configurações > A sua assinatura.',
-            style: TextStyle(fontSize: 13),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: AuraCores.rosaDourado),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Listener(
-              onPointerDown: (_) => setState(() => _desenhando = true),
-              onPointerUp: (_) => setState(() => _desenhando = false),
-              onPointerCancel: (_) => setState(() => _desenhando = false),
-              child: Stack(
-                children: [
-                  Signature(
-                    controller: _sig,
-                    height: 180,
-                    backgroundColor: Colors.white,
-                  ),
-                  if (_sig.isEmpty)
-                    const Positioned.fill(
-                      child: IgnorePointer(
-                        child: Center(
-                          child: Text('Assina aqui com o dedo',
-                              style: TextStyle(color: Colors.black38)),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
+  // ---------------------------------------------------------------------
+  // Peças do ecrã
+  // ---------------------------------------------------------------------
+
+  InputDecoration _decoracao(String rotulo, IconData icone,
+          {String? ajuda, String? exemplo}) =>
+      InputDecoration(
+        labelText: rotulo,
+        hintText: exemplo,
+        helperText: ajuda,
+        prefixIcon: Icon(icone),
+        filled: true,
+        fillColor: context.superficie,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       );
 
-  @override
-  Widget build(BuildContext context) {
+  /// Cartão com título (e subtítulo) para agrupar campos.
+  Widget _cartao({
+    required IconData icone,
+    required String titulo,
+    String? subtitulo,
+    required List<Widget> filhos,
+  }) =>
+      AuraCard(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(icone,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(titulo,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+              if (subtitulo != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 30, top: 2),
+                  child: Text(subtitulo,
+                      style: TextStyle(
+                          fontSize: 13,
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant)),
+                ),
+              const SizedBox(height: 14),
+              ...filhos,
+            ],
+          ),
+        ),
+      );
+
+  /// Cabeçalho do primeiro arranque: símbolo, boas-vindas e passos.
+  Widget _cabecalho() {
+    final suave = Theme.of(context).colorScheme.onSurfaceVariant;
+    Widget etapa(int n, String nome) {
+      final ativa = _passo == n - 1;
+      final feita = _passo > n - 1;
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 4,
+              decoration: BoxDecoration(
+                color: ativa || feita ? AuraCores.rosa : context.destaque,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text('$n. $nome',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: ativa ? FontWeight.w700 : FontWeight.w500,
+                  color: ativa ? null : suave,
+                )),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        const Center(child: AuraSimbolo(tamanho: 72)),
+        const SizedBox(height: 6),
+        Text('Bem-vindo(a) à Aura',
+            textAlign: TextAlign.center,
+            style: fonteTitulo.copyWith(fontSize: 26)),
+        const SizedBox(height: 6),
+        Text(
+          'Configure o seu perfil profissional. Estes dados identificam-no(a) '
+          'nos consentimentos, nas recomendações e nos documentos PDF.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: suave, height: 1.35),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            etapa(1, 'Dados profissionais'),
+            const SizedBox(width: 10),
+            etapa(2, 'Assinatura'),
+          ],
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+
+  /// Passo 1 (e página de Configurações): dados profissionais.
+  List<Widget> _camposDados() {
     final perfil = _perfil;
     final nomeOk = _nome.text.trim().isNotEmpty;
     const espaco = SizedBox(height: 12);
-
-    final corpo = Form(
-      key: _form,
-      child: ListView(
-        physics: _desenhando ? const NeverScrollableScrollPhysics() : null,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Text(
-            widget.inicio
-                ? 'Antes de começar, indica os teus dados. Aparecem nos '
-                    'consentimentos, nas recomendações e nos PDFs.'
-                : 'Estes dados aparecem nos consentimentos, nas recomendações '
-                    'e nos PDFs. Os documentos já assinados não mudam.',
-          ),
-          const SizedBox(height: 16),
-          const Text('Nos documentos aparece como',
-              style: TextStyle(fontWeight: FontWeight.w600)),
+    return [
+      _cartao(
+        icone: Icons.badge_outlined,
+        titulo: 'Identificação profissional',
+        subtitulo: 'Obrigatório',
+        filhos: [
+          Text('Tratamento nos documentos',
+              style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 6),
           SegmentedButton<bool>(
             emptySelectionAllowed: true,
@@ -214,69 +288,64 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
             onSelectionChanged: (s) =>
                 setState(() => _feminino = s.isEmpty ? null : s.first),
           ),
-          // Sempre presente (vazio quando não há erro): se aparecesse e
-          // desaparecesse, os campos abaixo eram recriados e perdiam os
-          // avisos e o cursor.
+          // Sempre presente (vazio sem erro): se aparecesse e desaparecesse,
+          // os campos abaixo eram recriados e perdiam os avisos e o cursor.
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 12),
-            child: Text(_feminino == null && _tentou ? 'Escolhe uma opção' : '',
+            child: Text(_feminino == null && _tentou ? 'Escolha uma opção' : '',
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.error, fontSize: 12)),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TextFormField(
             controller: _nome,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Nome (sem Dr./Dra.)',
-              hintText: 'Ex.: Clara Jorge',
-              border: OutlineInputBorder(),
-            ),
-            validator: (v) => (v ?? '').trim().isEmpty ? 'Indica o nome' : null,
+            decoration: _decoracao('Nome completo', Icons.person_outline,
+                exemplo: 'Ex.: Clara Jorge', ajuda: 'Sem "Dr." nem "Dra."'),
+            validator: (v) =>
+                (v ?? '').trim().isEmpty ? 'Indique o nome' : null,
           ),
           espaco,
           TextFormField(
             controller: _cedula,
             keyboardType: TextInputType.number,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Nº da cédula profissional',
-              border: OutlineInputBorder(),
-            ),
+            decoration: _decoracao(
+                'Nº da cédula profissional', Icons.verified_user_outlined,
+                ajuda: 'Ordem dos Médicos'),
             validator: (v) => (v ?? '').trim().isEmpty
-                ? 'Indica o nº da cédula profissional'
+                ? 'Indique o nº da cédula profissional'
                 : null,
           ),
           espaco,
+        ],
+      ),
+      const SizedBox(height: 12),
+      _cartao(
+        icone: Icons.apartment_outlined,
+        titulo: 'Clínica e contactos',
+        subtitulo: 'Opcional · aparecem no cabeçalho dos PDFs',
+        filhos: [
           TextFormField(
             controller: _clinica,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Clínica (opcional)',
-              border: OutlineInputBorder(),
-            ),
+            decoration: _decoracao('Clínica', Icons.local_hospital_outlined),
           ),
           espaco,
           TextFormField(
             controller: _telefone,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Telefone (opcional)',
-              border: OutlineInputBorder(),
-            ),
+            decoration: _decoracao('Telefone', Icons.phone_outlined),
           ),
           espaco,
           TextFormField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'E-mail (opcional)',
-              border: OutlineInputBorder(),
-            ),
+            decoration: _decoracao('E-mail', Icons.alternate_email),
             validator: (v) {
               final t = (v ?? '').trim();
               if (t.isEmpty) return null;
@@ -285,72 +354,272 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
                   : 'E-mail inválido';
             },
           ),
-          if (perfil != null && nomeOk) ...[
-            const SizedBox(height: 16),
-            AuraCard(
-              color: context.destaque,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Exemplo num consentimento',
-                        style: TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Text(substituirMarcadoresMedico(
-                        '"Que {a_dra} {nome_medico}, com cédula profissional '
-                        'nº {cedula}, me explicou… A minha consulta com '
-                        '{a_dra} {nome_medico} e a conversa com {ela}…"',
-                        perfil)),
-                  ],
+          espaco,
+        ],
+      ),
+      // com chave: aparece/desaparece sem afetar o que está à volta
+      KeyedSubtree(
+        key: const ValueKey('previsualizacao'),
+        child: perfil != null && nomeOk
+            ? Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: AuraCard(
+                  color: context.destaque,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.visibility_outlined, size: 18),
+                            SizedBox(width: 8),
+                            Text('Pré-visualização num consentimento',
+                                style: TextStyle(fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          substituirMarcadoresMedico(
+                              '"Que {a_dra} {nome_medico}, com cédula '
+                              'profissional nº {cedula}, me explicou… A minha '
+                              'consulta com {a_dra} {nome_medico} e a conversa '
+                              'com {ela}…"',
+                              perfil),
+                          style: const TextStyle(
+                              fontStyle: FontStyle.italic, height: 1.35),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+              )
+            : const SizedBox.shrink(),
+      ),
+    ];
+  }
+
+  /// Passo 2 do primeiro arranque: assinatura.
+  List<Widget> _camposAssinatura() {
+    final perfil = _perfil;
+    final suave = Theme.of(context).colorScheme.onSurfaceVariant;
+    return [
+      _cartao(
+        icone: Icons.draw_outlined,
+        titulo: 'A sua assinatura',
+        subtitulo: 'Colocada automaticamente nos consentimentos informados',
+        filhos: [
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: context.borda, width: 1.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Listener(
+              onPointerDown: (_) => setState(() => _desenhando = true),
+              onPointerUp: (_) => setState(() => _desenhando = false),
+              onPointerCancel: (_) => setState(() => _desenhando = false),
+              child: Stack(
+                children: [
+                  Signature(
+                    controller: _sig,
+                    height: 220,
+                    backgroundColor: Colors.white,
+                  ),
+                  if (_sig.isEmpty)
+                    const Positioned.fill(
+                      child: IgnorePointer(
+                        child: Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.gesture,
+                                  color: Colors.black38, size: 20),
+                              SizedBox(width: 8),
+                              Text('Assine aqui com o dedo',
+                                  style: TextStyle(color: Colors.black45)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // como fica por baixo da assinatura nos documentos
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+            child: Column(
+              children: [
+                Divider(height: 1, color: suave.withValues(alpha: 0.5)),
+                const SizedBox(height: 6),
+                Text(
+                  perfil == null
+                      ? 'Assinatura do Médico/a'
+                      : 'Assinatura do Médico/a · ${perfil.identificacao}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: suave),
+                ),
+              ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _sig.isEmpty ? null : _sig.clear,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Limpar'),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text(
+        'Pode também assinar mais tarde em Configurações › A sua assinatura.',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13, color: suave),
+      ),
+    ];
+  }
+
+  ButtonStyle get _estiloPrincipal => FilledButton.styleFrom(
+        backgroundColor: AuraCores.rosa,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      );
+
+  /// Botões fixos no fundo do ecrã (não ficam escondidos no fim da lista).
+  Widget _barraBotoes() {
+    final List<Widget> botoes;
+    if (!widget.inicio) {
+      botoes = [
+        FilledButton(
+          style: _estiloPrincipal,
+          onPressed: _aGuardar ? null : () => _guardar(),
+          child: Text(_aGuardar ? 'A guardar...' : 'Guardar'),
+        ),
+      ];
+    } else if (_passo == 0) {
+      botoes = [
+        FilledButton.icon(
+          style: _estiloPrincipal,
+          onPressed: _continuar,
+          iconAlignment: IconAlignment.end,
+          icon: const Icon(Icons.arrow_forward),
+          label: const Text('Continuar para a assinatura'),
+        ),
+      ];
+    } else {
+      botoes = [
+        Row(
+          children: [
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: _aGuardar ? null : () => _irParaPasso(0),
+              child: const Text('Voltar'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                style: _estiloPrincipal,
+                onPressed: _aGuardar || _sig.isEmpty
+                    ? null
+                    : () => _guardar(comAssinatura: true),
+                child: Text(_aGuardar ? 'A guardar...' : 'Concluir'),
               ),
             ),
           ],
-          if (widget.inicio)
-            // com chave: o exemplo acima aparece/desaparece e a assinatura
-            // não pode ser recriada a meio
-            KeyedSubtree(
-              key: const ValueKey('assinatura'),
-              child: _seccaoAssinatura(),
-            ),
-          const SizedBox(height: 20),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AuraCores.rosa,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-            onPressed: _aGuardar ? null : _guardar,
-            child: Text(_aGuardar
-                ? 'A guardar...'
-                : (widget.inicio ? 'Guardar e começar' : 'Guardar')),
+        ),
+        TextButton(
+          onPressed: _aGuardar ? null : () => _guardar(),
+          child: const Text('Assinar mais tarde'),
+        ),
+        const Text(
+          'Ao concluir, aceita os Termos de Utilização e a Política de '
+          'Privacidade da Aura.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12),
+        ),
+        const LigacoesLegais(),
+      ];
+    }
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: botoes,
           ),
-          if (widget.inicio) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Ao guardar, aceitas os Termos de Utilização e a Política de '
-              'Privacidade da Aura.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final assinatura = widget.inicio && _passo == 1;
+    final corpo = Form(
+      key: _form,
+      // depois da 1ª tentativa, os avisos atualizam-se enquanto se escreve
+      autovalidateMode: _tentou
+          ? AutovalidateMode.onUserInteraction
+          : AutovalidateMode.disabled,
+      child: ListView(
+        controller: _scroll,
+        physics: _desenhando ? const NeverScrollableScrollPhysics() : null,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          if (widget.inicio) _cabecalho(),
+          if (!widget.inicio) ...[
+            Text(
+              'Estes dados aparecem nos consentimentos, nas recomendações e '
+              'nos PDFs. Os documentos já assinados não mudam.',
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-            const LigacoesLegais(),
+            const SizedBox(height: 16),
           ],
+          if (assinatura) ..._camposAssinatura() else ..._camposDados(),
         ],
       ),
     );
 
     final pagina = Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !widget.inicio,
-        title: Text(widget.inicio ? 'Bem-vindo(a) à Aura' : 'Os seus dados',
-            style: fonteTitulo.copyWith(fontSize: 20)),
-      ),
-      body: corpo,
+      appBar: widget.inicio
+          ? null
+          : AppBar(
+              title: Text('Os seus dados',
+                  style: fonteTitulo.copyWith(fontSize: 20)),
+            ),
+      body: SafeArea(bottom: false, child: corpo),
+      bottomNavigationBar: _barraBotoes(),
     );
 
-    // No primeiro arranque não há para onde voltar: "voltar" não faz nada.
-    if (widget.inicio) return PopScope(canPop: false, child: pagina);
+    // Primeiro arranque: não há para onde voltar; "voltar" no passo 2
+    // regressa ao passo 1.
+    if (widget.inicio) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && _passo == 1 && !_aGuardar) {
+            _irParaPasso(0);
+          }
+        },
+        child: pagina,
+      );
+    }
     return ProtegerSaida(alterado: _alterado && !_aGuardar, child: pagina);
   }
 }
