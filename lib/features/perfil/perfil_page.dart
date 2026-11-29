@@ -6,6 +6,7 @@ import '../../core/medico.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
+import '../legal/legal_page.dart';
 
 /// Dados do médico/a: pedidos no primeiro arranque ([inicio] = true) e
 /// editáveis depois em Configurações. Usados em todos os documentos.
@@ -144,8 +145,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
           // avisos e o cursor.
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 12),
-            child: Text(
-                _feminino == null && _tentou ? 'Escolhe uma opção' : '',
+            child: Text(_feminino == null && _tentou ? 'Escolhe uma opção' : '',
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.error, fontSize: 12)),
           ),
@@ -245,6 +245,16 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
                 ? 'A guardar...'
                 : (widget.inicio ? 'Guardar e começar' : 'Guardar')),
           ),
+          if (widget.inicio) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Ao guardar, aceitas os Termos de Utilização e a Política de '
+              'Privacidade da Aura.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13),
+            ),
+            const LigacoesLegais(),
+          ],
         ],
       ),
     );
