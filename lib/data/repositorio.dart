@@ -53,7 +53,8 @@ class Repositorio {
       fichas: await caixa('fichas'),
       consentimentos: await caixa('consentimentos'),
       fotos: await caixa('fotos'),
-      blobs: await Hive.openLazyBox<Uint8List>('blobs', encryptionCipher: cifra),
+      blobs:
+          await Hive.openLazyBox<Uint8List>('blobs', encryptionCipher: cifra),
       meta: await caixa('meta'),
       consultasOb: await caixa('consultas_ob'),
       modelos: await caixa('modelos'),
@@ -99,7 +100,8 @@ class Repositorio {
                 (p.numeroUtente ?? '').contains(t) ||
                 (p.numeroCC ?? '').toLowerCase().contains(t))
             .toList()
-          ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+          ..sort(
+              (a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
         return lista;
       });
 
@@ -233,6 +235,14 @@ class Repositorio {
   Future<void> guardarFicha(Ficha f) =>
       _fichas.put(f.pacienteId, jsonEncode(f.toJson()));
 
+  /// Todas as fichas (id do paciente → ficha).
+  Stream<Map<String, Ficha>> todasFichas() => _observar<Map<String, Ficha>>(
+      _fichas,
+      () => {
+            for (final k in _fichas.keys)
+              k.toString(): Ficha.fromJson(_m(_fichas.get(k)!)),
+          });
+
   Stream<Set<String>> fichasPreenchidas() => _observar<Set<String>>(
       _fichas, () => _fichas.keys.map((k) => k.toString()).toSet());
 
@@ -307,7 +317,8 @@ class Repositorio {
   Future<void> apagarConsultaObesidade(String id) => _consultasOb.delete(id);
 
   // ---------- modelos de documentos ----------
-  Stream<List<Modelo>> modelos(String tipo) => _observar<List<Modelo>>(_modelos, () {
+  Stream<List<Modelo>> modelos(String tipo) =>
+      _observar<List<Modelo>>(_modelos, () {
         final l = _modelos.values
             .map((s) => Modelo.fromJson(_m(s)))
             .where((m) => m.tipo == tipo)

@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../aniversarios/aniversarios_page.dart';
+import '../ficha/ficha_modelo.dart';
 import '../pacientes/apagar_paciente.dart';
 import 'nova_ficha_sheet.dart';
 import '../../core/interacao.dart';
@@ -19,8 +20,8 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pacientes = ref.watch(pacientesProvider);
-    final preenchidas =
-        ref.watch(fichasPreenchidasProvider).valueOrNull ?? <String>{};
+    final progresso =
+        ref.watch(progressoFichasProvider).valueOrNull ?? const <String, int>{};
 
     return Scaffold(
       drawer: const AuraDrawer(),
@@ -83,7 +84,7 @@ class HomePage extends ConsumerWidget {
                       itemCount: lista.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (_, i) => _CartaoPaciente(lista[i],
-                          preenchida: preenchidas.contains(lista[i].id)),
+                          seccoes: progresso[lista[i].id] ?? 0),
                     ),
             ),
           ),
@@ -105,9 +106,11 @@ class HomePage extends ConsumerWidget {
 }
 
 class _CartaoPaciente extends ConsumerWidget {
-  const _CartaoPaciente(this.p, {required this.preenchida});
+  const _CartaoPaciente(this.p, {required this.seccoes});
   final Paciente p;
-  final bool preenchida;
+
+  /// Nº de secções da ficha já preenchidas.
+  final int seccoes;
 
   int? get _idade {
     final n = p.dataNascimento;
@@ -141,11 +144,7 @@ class _CartaoPaciente extends ConsumerWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              preenchida ? Icons.check_circle : Icons.edit_note,
-              color:
-                  preenchida ? const Color(0xFF7BA37B) : AuraCores.textoSuave,
-            ),
+            _ProgressoFicha(seccoes),
             PopupMenuButton<String>(
               tooltip: 'Opções',
               padding: EdgeInsets.zero,
@@ -192,6 +191,43 @@ class _CartaoPaciente extends ConsumerWidget {
   }
 }
 
+/// Ficha completa: visto verde. Incompleta: "Ficha 6/11", para lembrar
+/// que ficou por acabar.
+class _ProgressoFicha extends StatelessWidget {
+  const _ProgressoFicha(this.n);
+  final int n;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = secoes.length;
+    if (n >= total) {
+      return const Tooltip(
+        message: 'Ficha completa',
+        child: Icon(Icons.check_circle, color: Color(0xFF7BA37B)),
+      );
+    }
+    return Tooltip(
+      message:
+          n == 0 ? 'Ficha por preencher' : '$n de $total secções preenchidas',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: context.destaque,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          'Ficha $n/$total',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _EstadoVazio extends StatelessWidget {
   const _EstadoVazio();
   @override
@@ -233,14 +269,24 @@ class _AvisoCopia extends ConsumerWidget {
     if (!temDados || (dias != null && dias < 7)) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: AuraCard(
-        color: context.destaque,
+      child: Card(
+        // âmbar: há risco de perder dados (não é um simples lembrete)
+        color: context.alertaFundo,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: context.alertaCor, width: 1.2),
+        ),
         child: ListTile(
           dense: true,
-          leading: const Icon(Icons.backup_outlined, color: AuraCores.rosa),
-          title: Text(dias == null
-              ? 'Ainda não fizeste cópia de segurança'
-              : 'Última cópia há $dias dias'),
+          leading: Icon(Icons.warning_amber_rounded, color: context.alertaCor),
+          title: Text(
+              dias == null
+                  ? 'Ainda não fizeste cópia de segurança'
+                  : 'Última cópia há $dias dias',
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: const Text('Se perderes o telemóvel, perdes as fichas.'),
           trailing: TextButton(
             onPressed: () => context.abrir('/copia'),
             child: const Text('Fazer agora'),
@@ -280,7 +326,7 @@ class _AvisoAniversarios extends ConsumerWidget {
         color: context.destaque,
         child: ListTile(
           dense: true,
-          leading: const Icon(Icons.cake_outlined, color: AuraCores.rosa),
+          leading: const Icon(Icons.cake_outlined),
           title: Text(titulo),
           trailing: hoje.length == 1
               ? TextButton(

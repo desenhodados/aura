@@ -77,10 +77,10 @@ class ConsentimentosTratPage extends ConsumerWidget {
         children: [
           if (semAssinaturaMedica)
             AuraCard(
-              color: context.destaque,
+              color: context.alertaFundo,
               child: ListTile(
                 dense: true,
-                leading: const Icon(Icons.draw_outlined, color: AuraCores.rosa),
+                leading: Icon(Icons.draw_outlined, color: context.alertaCor),
                 title: const Text(
                     'A assinatura da médica ainda não está guardada'),
                 trailing: TextButton(

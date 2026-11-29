@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/providers.dart';
 import '../../data/models.dart';
 
 /// A ficha é definida aqui UMA vez: o formulário, o ecrã de leitura e o PDF
@@ -118,6 +120,27 @@ const secoes = <Secao>[
 ];
 
 typedef Linha = ({String rotulo, String valor});
+
+/// Nº de secções com pelo menos um campo preenchido.
+int seccoesPreenchidas(Map<String, dynamic> dados) =>
+    secoes.where((s) => linhasPreenchidas(s, dados).isNotEmpty).length;
+
+/// Passo onde retomar a ficha: a secção a seguir à última preenchida.
+/// Ficha vazia ou completa até ao fim: começa no início.
+int passoParaRetomar(Map<String, dynamic> dados) {
+  var ultima = -1;
+  for (var i = 0; i < secoes.length; i++) {
+    if (linhasPreenchidas(secoes[i], dados).isNotEmpty) ultima = i;
+  }
+  return (ultima < 0 || ultima == secoes.length - 1) ? 0 : ultima + 1;
+}
+
+/// Progresso da ficha de cada paciente (id → nº de secções preenchidas).
+final progressoFichasProvider = StreamProvider<Map<String, int>>(
+    (ref) => ref.watch(repoProvider).todasFichas().map((fichas) => {
+          for (final e in fichas.entries)
+            e.key: seccoesPreenchidas(dadosDe(e.value)),
+        }));
 
 /// Só devolve os campos que foram preenchidos.
 List<Linha> linhasPreenchidas(Secao s, Map<String, dynamic> d) {
