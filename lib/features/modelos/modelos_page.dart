@@ -172,7 +172,7 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
     final titulo = _titulo.text.trim();
     if (titulo.isEmpty || _texto.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Indica o nome e o texto do modelo.')));
+          const SnackBar(content: Text('Indique o nome e o texto do modelo.')));
       return;
     }
     if (_aGuardar) return;
@@ -194,7 +194,7 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(
-          context, 'Não foi possível guardar o modelo. Tenta de novo.', e, st);
+          context, 'Não foi possível guardar o modelo. Tente de novo.', e, st);
     }
   }
 
@@ -224,7 +224,7 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
         } catch (e, st) {
           if (mounted) {
             await avisarErro(context,
-                'Não foi possível apagar o modelo. Tenta de novo.', e, st);
+                'Não foi possível apagar o modelo. Tente de novo.', e, st);
           }
         }
       });
@@ -289,9 +289,9 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Dicas: separa os parágrafos com uma linha em branco. '
+                    'Dicas: separe os parágrafos com uma linha em branco. '
                     'Uma linha só em MAIÚSCULAS passa a título. '
-                    'Podes usar {nome}, {primeiro_nome} e {data}, que são substituídos pelos dados do paciente, '
+                    'Pode usar {nome}, {primeiro_nome} e {data}, que são substituídos pelos dados do paciente, '
                     'e os dados do médico/a (Configurações > Os seus dados): '
                     '{nome_medico}, {a_dra} ("a Dra."/"o Dr."), {A_dra}, {a_medica} ("a médica"/"o médico"), '
                     '{A_medica}, {da_medica}, {pela_medica}, {ela} ("ela"/"ele"), {cedula}, {clinica}, '

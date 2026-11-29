@@ -43,7 +43,7 @@ Future<void> main() async {
             child: Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                'Não foi possível mostrar esta parte. Volta atrás e tenta de novo.',
+                'Não foi possível mostrar esta parte. Volte atrás e tente de novo.',
                 textAlign: TextAlign.center,
               ),
             ),

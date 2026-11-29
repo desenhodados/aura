@@ -46,8 +46,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
             builder: (ctx) => AlertDialog(
               title: const Text('Não foi possível abrir o e-mail'),
               content: const Text(
-                  'Envia a tua mensagem para desenhodados@gmail.com. '
-                  'Podes copiar o endereço e a mensagem.'),
+                  'Envie a sua mensagem para desenhodados@gmail.com. '
+                  'Pode copiar o endereço e a mensagem.'),
               actions: [
                 TextButton(
                   onPressed: () {
@@ -81,7 +81,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
             padding: const EdgeInsets.all(16),
             children: [
               const Text(
-                'As tuas críticas e sugestões ajudam a melhorar a Aura. '
+                'As suas críticas e sugestões ajudam a melhorar a Aura. '
                 'A mensagem é enviada por e-mail para $emailFeedback.',
               ),
               const SizedBox(height: 16),
@@ -104,7 +104,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 maxLines: 16,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: 'A tua mensagem',
+                  labelText: 'A sua mensagem',
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(),
                 ),

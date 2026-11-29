@@ -155,7 +155,7 @@ class _EscolherModelo extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('Escolhe o tratamento',
+              child: Text('Escolha o tratamento',
                   style: fonteTitulo.copyWith(fontSize: 22)),
             ),
             if (modelos.isEmpty)

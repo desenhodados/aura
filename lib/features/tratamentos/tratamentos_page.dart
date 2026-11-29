@@ -236,7 +236,7 @@ class _CartaoTratamento extends ConsumerWidget {
           assunto: 'Registo do tratamento',
           corpo: 'Segue em anexo o registo do tratamento realizado.',
           aviso:
-              'Este documento refere um tratamento de saúde. Partilha apenas com a paciente e por um canal que consideres seguro.',
+              'Este documento refere um tratamento de saúde. Partilhe apenas com a paciente e por um canal que considere seguro.',
           gerar: () => gerarPdfDocumento(
             titulo: 'REGISTO DO TRATAMENTO',
             texto: linhas.join('\n\n'),
@@ -451,7 +451,7 @@ class _TratamentoSheetState extends ConsumerState<_TratamentoSheet> {
   Future<void> _guardar() async {
     if (_tratamento.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Indica o tratamento realizado.')));
+          const SnackBar(content: Text('Indique o tratamento realizado.')));
       return;
     }
     if (_aGuardar) return;
@@ -462,7 +462,7 @@ class _TratamentoSheetState extends ConsumerState<_TratamentoSheet> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar o tratamento. Tenta de novo.', e, st);
+          'Não foi possível guardar o tratamento. Tente de novo.', e, st);
     }
   }
 

@@ -121,7 +121,7 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
               assunto: 'Recomendações pós-tratamento',
               corpo: 'Segue em anexo as recomendações pós-tratamento.',
               aviso:
-                  'Este documento refere um tratamento de saúde. Partilha apenas com a paciente e por um canal que consideres seguro.',
+                  'Este documento refere um tratamento de saúde. Partilhe apenas com a paciente e por um canal que considere seguro.',
               gerar: () => gerarPdfDocumento(
                 titulo: titulo,
                 texto: texto,
@@ -170,7 +170,7 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
                     if ((p.telemovel ?? '').isNotEmpty) 'Tel. ${p.telemovel}',
                     if ((p.email ?? '').isNotEmpty) p.email!,
                   ].isEmpty
-                      ? 'Sem telemóvel nem e-mail registados: escolhes o contacto na própria aplicação.'
+                      ? 'Sem telemóvel nem e-mail registados: o contacto é escolhido na própria aplicação.'
                       : [
                           if ((p.telemovel ?? '').isNotEmpty)
                             'Tel. ${p.telemovel}',
@@ -207,7 +207,7 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
                     maxLines: 30,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: const InputDecoration(
-                      labelText: 'Texto a enviar (podes ajustar)',
+                      labelText: 'Texto a enviar (pode ajustar)',
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(),
                     ),
@@ -240,8 +240,8 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'O WhatsApp e o e-mail abrem com a mensagem já escrita; só tens de carregar em enviar. '
-                    'Para enviar o PDF como anexo, usa "Gerar PDF" e depois "Partilhar".',
+                    'O WhatsApp e o e-mail abrem com a mensagem já escrita; basta carregar em enviar. '
+                    'Para enviar o PDF como anexo, use "Gerar PDF" e depois "Partilhar".',
                     style: TextStyle(color: AuraCores.textoSuave, fontSize: 13),
                   ),
                 ],

@@ -72,7 +72,7 @@ Future<bool> confirmarSairSemGuardar(BuildContext context) async =>
       builder: (ctx) => AlertDialog(
         title: const Text('Sair sem guardar?'),
         content: const Text(
-            'Há alterações que ainda não foram guardadas. Se saíres agora, perdem-se.'),
+            'Há alterações que ainda não foram guardadas. Se sair agora, perdem-se.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),

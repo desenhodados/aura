@@ -102,7 +102,7 @@ class ConfiguracoesPage extends ConsumerWidget {
             icone: Icons.backup_outlined,
             titulo: 'Backup',
             subtitulo: ultima == null
-                ? 'Guardar uma cópia numa pasta à tua escolha'
+                ? 'Guardar uma cópia numa pasta à sua escolha'
                 : 'Última cópia: ${fmt.format(ultima)}',
             onTap: () => context.abrir('/copia/backup'),
           ),

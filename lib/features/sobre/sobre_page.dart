@@ -64,13 +64,13 @@ class SobrePage extends StatelessWidget {
             _topico(Icons.assignment_outlined, 'Ficha de avaliação inicial',
                 'Identificação (com cartão de cidadão e nº de utente), antecedentes, fototipo, pele e rosto, tratamentos propostos e medidas.'),
             _topico(Icons.monitor_weight_outlined, 'Consultas de obesidade',
-                'Peso, altura e IMC calculado automaticamente em cada consulta, com a evolução e as tuas notas.'),
+                'Peso, altura e IMC calculado automaticamente em cada consulta, com a evolução e as suas notas.'),
             _topico(Icons.vaccines_outlined, 'Tratamentos',
                 'Registo de cada tratamento com material, lote, técnica, resultado e foto do rótulo, e o próximo tratamento a realizar.'),
             _topico(Icons.cake_outlined, 'Aniversários',
                 'Aviso quando uma paciente faz anos, com mensagem de parabéns pronta para WhatsApp ou e-mail.'),
             _topico(Icons.edit_document, 'Consentimentos informados',
-                'Um modelo para cada tratamento, assinado no ecrã pela paciente e pela médica, e o consentimento para recolha de imagens.'),
+                'Um modelo para cada tratamento, assinado no ecrã pelo paciente e pelo médico/a, e o consentimento para recolha de imagens.'),
             _topico(Icons.photo_camera_outlined, 'Fotografias',
                 'Foto do paciente e fotografias de antes e depois, com comparador lado a lado.'),
             _topico(
@@ -80,12 +80,12 @@ class SobrePage extends StatelessWidget {
             _topico(Icons.picture_as_pdf_outlined, 'PDF da ficha',
                 'A ficha completa, com os consentimentos assinados, para imprimir ou partilhar.'),
             _topico(Icons.backup_outlined, 'Backup e restore',
-                'Cópia de segurança protegida por palavra-passe, para guardares onde quiseres.'),
+                'Cópia de segurança protegida por palavra-passe, para guardar onde quiser.'),
             const SizedBox(height: 10),
             Text('Privacidade', style: fonteTitulo.copyWith(fontSize: 20)),
             const SizedBox(height: 8),
             const Text(
-              'Os dados ficam guardados apenas no teu aparelho, encriptados. '
+              'Os dados ficam guardados apenas no seu aparelho, encriptados. '
               'A Aura não tem contas nem envia informação dos pacientes para servidores.',
               style: TextStyle(height: 1.4),
             ),

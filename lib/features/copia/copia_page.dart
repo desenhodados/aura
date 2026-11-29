@@ -83,7 +83,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
     } catch (e) {
       _fecharOcupado();
       debugPrint('Aura: erro ao criar a cópia: $e');
-      _aviso('Não foi possível criar a cópia. Tenta de novo.');
+      _aviso('Não foi possível criar a cópia. Tente de novo.');
       return;
     }
     _fecharOcupado();
@@ -106,7 +106,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
         _pw1.clear();
         _pw2.clear();
         _aviso(partilhar
-            ? 'Cópia criada. Confirma que o ficheiro ficou guardado.'
+            ? 'Cópia criada. Confirme que o ficheiro ficou guardado.'
             : 'Backup guardado.');
       } else {
         _aviso('Backup cancelado.');
@@ -114,7 +114,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
     } catch (e) {
       debugPrint('Aura: erro ao guardar o backup: $e');
       _aviso('Não foi possível guardar o backup. '
-          'Confirma que há espaço livre e tenta de novo.');
+          'Confirme que há espaço livre e tente de novo.');
     }
   }
 
@@ -147,7 +147,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
 
   Future<void> _importar() async {
     final r = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Escolhe o ficheiro de backup (.aura)',
+      dialogTitle: 'Escolha o ficheiro de backup (.aura)',
       type: FileType.any,
       withData: true,
     );
@@ -173,7 +173,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
     } catch (e) {
       _fecharOcupado();
       debugPrint('Aura: erro ao abrir a cópia: $e');
-      _aviso('Não foi possível abrir a cópia. Confirma que escolheste '
+      _aviso('Não foi possível abrir a cópia. Confirme que escolheu '
           'um ficheiro .aura e que a palavra-passe está certa.');
       return;
     }
@@ -188,7 +188,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
         title: const Text('Restaurar cópia'),
         content: Text(
             'A cópia tem $nPac paciente(s) e $nFotos fotografia(s).\n\n'
-            '• Juntar: mantém o que já tens e acrescenta/atualiza a partir da cópia.\n'
+            '• Juntar: mantém o que já tem e acrescenta/atualiza a partir da cópia.\n'
             '• Substituir tudo: apaga o que está agora na app e repõe a cópia.'),
         actions: [
           TextButton(
@@ -219,7 +219,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
       _fecharOcupado();
       debugPrint('Aura: erro ao restaurar: $e');
       _aviso('Não foi possível restaurar a cópia por completo. '
-          'Tenta restaurar o mesmo ficheiro outra vez.');
+          'Tente restaurar o mesmo ficheiro outra vez.');
     }
   }
 
@@ -242,7 +242,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
         children: [
           Text(
             ultima == null
-                ? 'Ainda não fizeste nenhuma cópia.'
+                ? 'Ainda não fez nenhuma cópia.'
                 : 'Última cópia: ${fmt.format(ultima)}',
             style: const TextStyle(color: AuraCores.textoSuave),
           ),
@@ -286,7 +286,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Se perderes esta palavra-passe, a cópia não pode ser aberta por ninguém.',
+                      'Se perder esta palavra-passe, a cópia não pode ser aberta por ninguém.',
                       style:
                           TextStyle(color: AuraCores.textoSuave, fontSize: 13),
                     ),
@@ -331,7 +331,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
                         style: fonteTitulo.copyWith(fontSize: 20)),
                     const SizedBox(height: 8),
                     const Text(
-                        'Abre a pasta onde guardaste a cópia e escolhe o ficheiro .aura. Depois indicas a palavra-passe e podes juntar ao que já tens ou substituir tudo.'),
+                        'Abra a pasta onde guardou a cópia e escolha o ficheiro .aura. Depois indique a palavra-passe e poderá juntar ao que já tem ou substituir tudo.'),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(

@@ -54,7 +54,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar o consentimento. Tenta de novo.', e, st);
+          'Não foi possível guardar o consentimento. Tente de novo.', e, st);
     }
   }
 
@@ -102,7 +102,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('Revogar consentimento'),
         content: const Text(
-            'A revogação bloqueia novas fotografias. Queres também apagar as fotografias já guardadas?'),
+            'A revogação bloqueia novas fotografias. Quer também apagar as fotografias já guardadas?'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),

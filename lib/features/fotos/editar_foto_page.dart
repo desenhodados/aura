@@ -166,7 +166,7 @@ class _EditarFotoPageState extends ConsumerState<EditarFotoPage> {
 
   Future<void> _guardar() async {
     if (_tracos.isEmpty) {
-      _aviso('Ainda não fizeste nenhuma marca.');
+      _aviso('Ainda não fez nenhuma marca.');
       return;
     }
     final modo = await showDialog<String>(
@@ -174,7 +174,7 @@ class _EditarFotoPageState extends ConsumerState<EditarFotoPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('Guardar fotografia editada'),
         content: const Text(
-            'Podes guardar como uma nova foto (a original fica como estava) ou substituir a original.'),
+            'Pode guardar como uma nova foto (a original fica como estava) ou substituir a original.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -224,7 +224,7 @@ class _EditarFotoPageState extends ConsumerState<EditarFotoPage> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar a fotografia. Tenta de novo.', e, st);
+          'Não foi possível guardar a fotografia. Tente de novo.', e, st);
     }
   }
 

@@ -65,7 +65,7 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
     });
     if (retomar > 0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Continuas onde ficaste: ${secoes[retomar].titulo}'),
+        content: Text('Continua onde ficou: ${secoes[retomar].titulo}'),
         action: SnackBarAction(
           label: 'Ir ao início',
           onPressed: () {
@@ -106,7 +106,7 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
         } catch (e, st) {
           if (mounted) {
             await avisarErro(context,
-                'Não foi possível guardar a ficha. Tenta de novo.', e, st);
+                'Não foi possível guardar a ficha. Tente de novo.', e, st);
           }
           return;
         }

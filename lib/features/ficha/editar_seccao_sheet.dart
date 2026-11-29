@@ -33,7 +33,7 @@ Future<void> abrirEscolherSeccao(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          child: Text('Que secção queres editar?',
+          child: Text('Que secção quer editar?',
               style: fonteTitulo.copyWith(fontSize: 22)),
         ),
         for (final s in secoes)
@@ -96,7 +96,7 @@ class _EditorSeccaoState extends ConsumerState<_EditorSeccao> {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(context,
-          'Não foi possível guardar esta secção. Tenta de novo.', e, st);
+          'Não foi possível guardar esta secção. Tente de novo.', e, st);
     }
   }
 
