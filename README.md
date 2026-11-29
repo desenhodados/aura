@@ -23,8 +23,12 @@ A chave de encriptação fica no Keychain (iOS) / Keystore (Android).
 ```
 **Android** - o `image_picker` não exige configuração extra.
 
-## Consentimento
-Edita `lib/features/consent/consent_texto.dart`: preenche `clinicaResponsavel` e, se mudares o texto, sobe `versaoConsentimento`. O texto deve ser revisto por um jurista/encarregado de proteção de dados.
+## Dados do médico/a
+No primeiro arranque a app pede os dados de quem a usa: nome, Médica/Médico, nº da cédula profissional, clínica, telefone e e-mail (os três últimos opcionais). Podem ser alterados em **Configurações > Os seus dados**.
+Estes dados aparecem nos consentimentos, nas recomendações, nas mensagens e no cabeçalho dos PDFs. Nos modelos usam-se marcadores (ex.: `{a_dra} {nome_medico}`, `{cedula}`, `{da_medica}`, `{ela}`); a lista completa está no editor de modelos. Os documentos já assinados guardam o texto tal como foi assinado e não mudam.
+
+## Consentimento de imagens
+O texto está em `lib/features/consent/consent_texto.dart`; o responsável pelo tratamento vem dos dados do médico/a. Se mudares o texto, sobe `versaoConsentimento`. O texto deve ser revisto por um jurista/encarregado de proteção de dados.
 
 ## Documentos
 - **Modelos** (ícone de documentos no topo da lista): consentimentos informados e recomendações pós-tratamento. Podem ser editados, apagados e criados novos. Usa {nome}, {primeiro_nome} e {data} nos textos.

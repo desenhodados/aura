@@ -9,8 +9,8 @@ final repoProvider = Provider<Repositorio>(
 
 final pesquisaProvider = StateProvider<String>((ref) => '');
 
-final pacientesProvider = StreamProvider<List<Paciente>>((ref) =>
-    ref.watch(repoProvider).pacientes(ref.watch(pesquisaProvider)));
+final pacientesProvider = StreamProvider<List<Paciente>>(
+    (ref) => ref.watch(repoProvider).pacientes(ref.watch(pesquisaProvider)));
 
 final pacienteProvider = StreamProvider.family<Paciente?, String>(
     (ref, id) => ref.watch(repoProvider).paciente(id));
@@ -32,8 +32,8 @@ extension ConsentimentoX on Consentimento {
 final fotosProvider = StreamProvider.family<List<Foto>, String>(
     (ref, id) => ref.watch(repoProvider).fotos(id));
 
-final ultimaCopiaProvider = StreamProvider<DateTime?>(
-    (ref) => ref.watch(repoProvider).ultimaCopia());
+final ultimaCopiaProvider =
+    StreamProvider<DateTime?>((ref) => ref.watch(repoProvider).ultimaCopia());
 
 final consultasObesidadeProvider =
     StreamProvider.family<List<ConsultaObesidade>, String>(
@@ -64,3 +64,7 @@ final tratamentosRealizadosProvider =
 /// Todos os pacientes (sem filtro de pesquisa), para os aniversários.
 final todosPacientesProvider = StreamProvider<List<Paciente>>(
     (ref) => ref.watch(repoProvider).pacientes(''));
+
+/// Dados do médico/a (null até serem preenchidos no primeiro arranque).
+final perfilMedicoProvider = StreamProvider<PerfilMedico?>(
+    (ref) => ref.watch(repoProvider).perfilMedicoStream());

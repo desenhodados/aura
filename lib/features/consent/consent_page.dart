@@ -73,7 +73,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
     // Impressão digital do documento: texto + opções + data + imagem da assinatura.
     final hash = sha256.convert([
       ...utf8.encode('$versaoConsentimento|${widget.id}|$_registo|$_comparacao|'
-          '$_divulgacao|${agora.toIso8601String()}|$textoConsentimento'),
+          '$_divulgacao|${agora.toIso8601String()}|${textoConsentimento(repo.perfilMedico)}'),
       ...png,
     ]).toString();
 
@@ -154,7 +154,10 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                   AuraCard(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text(textoConsentimento.trim(),
+                      child: Text(
+                          textoConsentimento(
+                                  ref.watch(perfilMedicoProvider).valueOrNull)
+                              .trim(),
                           style: const TextStyle(height: 1.4)),
                     ),
                   ),

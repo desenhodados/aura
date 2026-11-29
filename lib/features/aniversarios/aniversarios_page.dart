@@ -43,7 +43,8 @@ class _ParabensSheetState extends ConsumerState<_ParabensSheet> {
   }
 
   String get _final =>
-      substituirMarcadores(_texto.text, widget.paciente, DateTime.now());
+      substituirMarcadores(_texto.text, widget.paciente, DateTime.now(),
+          medico: ref.read(repoProvider).perfilMedico);
 
   void _aviso(String t) {
     if (!mounted) return;

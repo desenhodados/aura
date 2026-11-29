@@ -28,6 +28,7 @@ import 'features/fotos/comparador_page.dart';
 import 'features/fotos/fotos_page.dart';
 import 'features/home/home_page.dart';
 import 'features/pacientes/paciente_page.dart';
+import 'features/perfil/perfil_page.dart';
 import 'features/splash/splash_page.dart';
 
 Future<void> main() async {
@@ -118,6 +119,10 @@ final _router = GoRouter(
       builder: (_, s) => EditarModeloPage(tipo: s.pathParameters['tipo']),
     ),
     GoRoute(path: '/splash', builder: (_, __) => const SplashPage()),
+    GoRoute(path: '/perfil', builder: (_, __) => const PerfilPage()),
+    GoRoute(
+        path: '/perfil/inicio',
+        builder: (_, __) => const PerfilPage(inicio: true)),
     GoRoute(path: '/', pageBuilder: (_, __) => _fade(const HomePage())),
     GoRoute(
       path: '/paciente/:id',

@@ -13,11 +13,11 @@ final List<Modelo> modelosPadrao = [
     tituloDoc: r'''CONSENTIMENTO INFORMADO PARA O TRATAMENTO COM TOXINA BOTULÍNICA''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Toxina Botulínica.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Toxina Botulínica.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -47,7 +47,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 16. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente.
 
-17. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+17. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 18. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -67,11 +67,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''DOCUMENTO DE CONSENTIMIENTO INFORMADO PARA IMPLANTES DE ÁCIDO HIALURÓNICO''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com ácido hialurónico.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com ácido hialurónico.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -81,7 +81,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 6. Para a sua administração não é necessário internamento hospitalar. Trata-se de um tratamento ambulatório. Em alguns casos é necessário realizar uma anestesia troncular ou aplicar um creme anestésico, adequado à tolerância do paciente.
 
-7. A Dra. explicou-me a utilização e as indicações dos produtos, tendo respondido a todas as perguntas que lhe coloquei de forma satisfatória. Informou-me que, após o tratamento, poderão ocorrer alguns problemas associados ao tratamento, como vermelhidão, inchaço ou hematomas na zona do implante.
+7. {A_dra} {nome_medico} explicou-me a utilização e as indicações dos produtos, tendo respondido a todas as perguntas que lhe coloquei de forma satisfatória. Informou-me que, após o tratamento, poderão ocorrer alguns problemas associados ao tratamento, como vermelhidão, inchaço ou hematomas na zona do implante.
 
 8. Em situações muito pouco frequentes, poderão observar-se reações de tipo alérgico, com estados inflamatórios mais intensos que os anteriores. Estas reações surgem geralmente alguns dias após o tratamento, sendo de grau moderado que pode persistir durante algumas semanas. Excecionalmente, têm uma duração superior. Regra geral, a maioria das complicações resolvem-se com o tempo.
 
@@ -95,7 +95,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 13. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente.
 
-14. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+14. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 15. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -115,11 +115,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''DOCUMENTO DE CONSENTIMIENTO INFORMADO PARA PROFHILO®''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com PROFHILO®.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com PROFHILO®.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -129,7 +129,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 6. Para a sua administração não é necessário internamento hospitalar. Trata-se de um tratamento ambulatório. Em alguns casos é necessário realizar uma anestesia troncular ou aplicar um creme anestésico, adequado à tolerância do paciente.
 
-7. A Dra. explicou-me a utilização e as indicações do produto, tendo respondido a todas as perguntas que lhe coloquei de forma satisfatória. Compreendo que após o tratamento com o produto acima mencionado: Pode haver incidentes de reações inflamatórias (vermelhidão, edema, etc.) por vezes associados à comichão e à dor ao toque. Estas reações podem persistir durante 7/10 dias. Podem ocorrer endurecimentos ou nódulos no local da injeção. Também fui informado de casos muito raros, descritos na literatura, de descoloração no local da injeção, necrose da área glabelar, abcesso, granuloma e hipersensibilidade, após injeções de ácido hialurónico.
+7. {A_dra} {nome_medico} explicou-me a utilização e as indicações do produto, tendo respondido a todas as perguntas que lhe coloquei de forma satisfatória. Compreendo que após o tratamento com o produto acima mencionado: Pode haver incidentes de reações inflamatórias (vermelhidão, edema, etc.) por vezes associados à comichão e à dor ao toque. Estas reações podem persistir durante 7/10 dias. Podem ocorrer endurecimentos ou nódulos no local da injeção. Também fui informado de casos muito raros, descritos na literatura, de descoloração no local da injeção, necrose da área glabelar, abcesso, granuloma e hipersensibilidade, após injeções de ácido hialurónico.
 
 8. Se as reações inflamatórias persistirem por mais de 7/10 dias, devo contactar o meu médico imediatamente.
 
@@ -145,7 +145,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 14. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente.
 
-15. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+15. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 16. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -165,11 +165,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''DOCUMENTO DE CONSENTIMIENTO INFORMADO O TRATAMENTO DE POLIREVITALIZAÇÃO FACIAL COM NCTF HA MESOLIFT''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com conhecido como Polirevitalização Facial com NCTF HA.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com conhecido como Polirevitalização Facial com NCTF HA.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -181,9 +181,9 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 7. Compreendo que apesar da adequada escolha da técnica e da sua correta realização, podem apresentar-se efeitos indesejáveis, como inchaço, enrijecimento, dor, comichão, pápula, raramente poderão aparecer infeções e muito raramente necroses na zona infiltrada. Também podem aparecer hematomas que desaparecem espontaneamente em alguns dias e pigmentação na zona tratada.
 
-8. A Dra. Clara Jorge advertiu-me, proibindo-me expressamente, a exposição solar ou a raios UV, antes e depois de cada sessão e que devo usar diariamente proteção solar durante, no mínimo um mês depois do procedimento. Proibiu-me terminantemente de utilizar saunas, ou piscinas até passado 1 ou 2 dias depois da intervenção.
+8. {A_dra} {nome_medico} advertiu-me, proibindo-me expressamente, a exposição solar ou a raios UV, antes e depois de cada sessão e que devo usar diariamente proteção solar durante, no mínimo um mês depois do procedimento. Proibiu-me terminantemente de utilizar saunas, ou piscinas até passado 1 ou 2 dias depois da intervenção.
 
-9. A Dra. Clara Jorge advertiu-me que existe uma possibilidade, ainda que mínima, do aparecimento de pigmentação na zona de tratamento, principalmente se houver exposição solar ou a lâmpadas UV depois do mesmo. A possibilidade de hematomas é um risco frequente que depende também da toma de determinados medicamentos por parte do paciente (por exemplo, aspirina e outros anticoagulantes).
+9. {A_dra} {nome_medico} advertiu-me que existe uma possibilidade, ainda que mínima, do aparecimento de pigmentação na zona de tratamento, principalmente se houver exposição solar ou a lâmpadas UV depois do mesmo. A possibilidade de hematomas é um risco frequente que depende também da toma de determinados medicamentos por parte do paciente (por exemplo, aspirina e outros anticoagulantes).
 
 10. Tratando-se de um tratamento do setor médico-estético, pode também provocar resultados insatisfatórios, apesar de ocorrerem raramente. Não existem garantias de resultados devido a fenómenos de natureza múltipla.
 
@@ -195,9 +195,9 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 14. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente.
 
-15. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+15. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
-16. INFORMEI o médico de todos os dados do meu historial clínico, como alergias, doenças ou tratamentos que me foram realizados e expressamente de tratamentos com outros materiais na zona a tratar. A Dra. Clara Jorge também me advertiu da importância de ter conhecimento dos meus antecedentes pessoais de possíveis alergias a medicamentos, fotossensibilidade, alterações de coagulação, doenças cardiopulmonares, existência de próteses, pacemaker ou medicação atual, antecedentes de herpes simples facial, antecedentes pessoais ou familiares de coloides ou qualquer outra circunstância.
+16. INFORMEI o médico de todos os dados do meu historial clínico, como alergias, doenças ou tratamentos que me foram realizados e expressamente de tratamentos com outros materiais na zona a tratar. {A_dra} {nome_medico} também me advertiu da importância de ter conhecimento dos meus antecedentes pessoais de possíveis alergias a medicamentos, fotossensibilidade, alterações de coagulação, doenças cardiopulmonares, existência de próteses, pacemaker ou medicação atual, antecedentes de herpes simples facial, antecedentes pessoais ou familiares de coloides ou qualquer outra circunstância.
 
 17. AUTORIZO a que me pratiquem fotografias da zona tratada que poderão ser utilizadas com fins científicos, docentes ou médicos. Ficando entendido que o seu uso não constituirá nenhuma violação à intimidade ou confidencialidade, das que tenho direito.
 
@@ -215,11 +215,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''CONSENTIMENTO INFORMADO PARA O TRATAMENTO DE MESOTERAPIA''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Mesoterapia.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Mesoterapia.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -227,7 +227,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 5. As substâncias e equipamentos utilizados foram autorizados para o seu uso em medicina estética e ostenta a marca CE e registo na autoridade competente.
 
-6. CONFIRMO que o tratamento mencionado, foi-me explicado com detalhe, pela médica em palavras compreensíveis, dos riscos que existem, os efeitos indesejados, os riscos inerentes a minha pessoa, assim como o desconforto ou, em ocasiões, dores que possa sentir tendo um pós-tratamento normal. Explicaram-me igualmente outras opções existentes que estão disponíveis no mercado, com os prós e contras de cada uma delas. Tendo tudo isso em conta, escolhi a intervenção anteriormente descrita.
+6. CONFIRMO que o tratamento mencionado, foi-me explicado com detalhe, {pela_medica} em palavras compreensíveis, dos riscos que existem, os efeitos indesejados, os riscos inerentes a minha pessoa, assim como o desconforto ou, em ocasiões, dores que possa sentir tendo um pós-tratamento normal. Explicaram-me igualmente outras opções existentes que estão disponíveis no mercado, com os prós e contras de cada uma delas. Tendo tudo isso em conta, escolhi a intervenção anteriormente descrita.
 
 7. ACEITO que possam ocorrer os RISCOS E COMPLICAÇÕES descritos pela ciência médica como inerentes a este tratamento. Entre outros os principais riscos que me foram explicados são os seguintes:
 
@@ -245,7 +245,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 11. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente. Habitualmente se realizam varias sessões com intervalos de tempo regulares, cujo número e frequência dependerão do objetivo a atingir e tipo de peeling.
 
-12. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+12. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 13. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -265,11 +265,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''CONSENTIMENTO INFORMADO PARA O TRATAMENTO DE MICRONEEDLING''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Microneedling.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Microneedling.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -277,15 +277,15 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 5. O microneedling consiste no microagulhamento da superfície cutânea, abrindo-se, assim, microcanais que possibilitam a absorção transdérmica dos princípios ativos supramencionados.
 
-6. A seleção do método mais adequado ou a conjugação dos dois métodos é de acordo com o caso em questão e será é aconselhado pela médica.
+6. A seleção do método mais adequado ou a conjugação dos dois métodos é de acordo com o caso em questão e será é aconselhado {pela_medica}.
 
 7. O objetivo destas técnicas é retardar os efeitos do envelhecimento facial e/ou corporal, produzindo um rejuvenescimento ao estimular a produção de colagénio e elastina promovendo uma pele mais elástica, hidratada, luminosa e jovem, tendo também benefícios em cicatrizes.
 
 8. Esta técnica realiza-se, de uma forma geral em 3 sessões com 20 a 30 dias de espaçamento entre elas e, posteriormente, repetidas de 3/3 meses. No entanto, tal varia de acordo com cada caso e os objetivos a alcançar, bem como, com a realização de tratamentos complementares. No caso p.e. de rugas profundas deverá complementar-se com a infiltração de ácido hialurónico reticulado.
 
-9. Foi-me explicado pela médica que o tratamento é praticamente indolor, mas que poderá provocar um ligeiro incómodo geralmente bem suportado.
+9. Foi-me explicado {pela_medica} que o tratamento é praticamente indolor, mas que poderá provocar um ligeiro incómodo geralmente bem suportado.
 
-10. A médica informou-me das COMPLICAÇÕES OU CONSEQUÊNCIAS INDESEJÁVEIS que podem advir como consequência deste tratamento, tais como:
+10. {A_medica} informou-me das COMPLICAÇÕES OU CONSEQUÊNCIAS INDESEJÁVEIS que podem advir como consequência deste tratamento, tais como:
 
 - Hematomas, edema, eritema, picadas que geralmente duram vários dias e que podem aparecer associados a prurido nos locais de injeção;
 
@@ -303,9 +303,9 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 - Despigmentação ou hiperpigmentação no ponto de injeção.
 
-11. No entanto, a médica indicou-me que todas estas complicações são de pouca importância e habitualmente transitórias. EXCECIONALMENTE E EM RARAS OCASIÕES podem aparecer reações tardias como granulomas, abcessos e necroses, no entanto, fui ADVERTIDA, pela médica, acerca da possibilidade de reativação de um Herpes Simplex existente.
+11. No entanto, {a_medica} indicou-me que todas estas complicações são de pouca importância e habitualmente transitórias. EXCECIONALMENTE E EM RARAS OCASIÕES podem aparecer reações tardias como granulomas, abcessos e necroses, no entanto, fui ADVERTIDA, {pela_medica}, acerca da possibilidade de reativação de um Herpes Simplex existente.
 
-12. A médica advertiu-me sobre as CONTRAINDICAÇÕES que existem para a realização deste tratamento:
+12. {A_medica} advertiu-me sobre as CONTRAINDICAÇÕES que existem para a realização deste tratamento:
 
 - Lesões agudas ou crónicas da pele na proximidade do local de tratamento;
 
@@ -333,7 +333,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 18. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente. Habitualmente se realizam varias sessões com intervalos de tempo regulares, cujo número e frequência dependerão do objetivo a atingir e tipo de peeling.
 
-19. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+19. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 20. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -353,11 +353,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''CONSENTIMENTO INFORMADO PARA O TRATAMENTO DE PEELING QUÍMICO''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166 , me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Peeling Químico.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com Peeling Químico.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -407,7 +407,7 @@ DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
 13. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente. Habitualmente se realizam varias sessões com intervalos de tempo regulares, cujo número e frequência dependerão do objetivo a atingir e tipo de peeling.
 
-14. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+14. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 15. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -427,11 +427,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''DOCUMENTO DE CONSENTIMIENTO INFORMADO PARA COLOCAÇÃO DE FIOS TENSORES''',
     texto: r'''DECLARO
 
-1. Que a Médica Clara Jorge, com cédula profissional nº. 57166, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com fios tensores.
+1. Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com fios tensores.
 
-2. Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+2. Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-3. A minha consulta com a Dra. e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+3. A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -485,7 +485,7 @@ ORIENTAÇÕES PÓS-PROCEDIMENTO
 
 27. INFORMARAM-ME que o número de sessões e/ou quantidade de produto que serão necessários para conseguir o efeito desejado, comunicados pelos profissionais, se trata de uma estimativa, dada como forma de orientação. Sendo impossível, previamente, conhecer a quantidade exata de produto ou número de sessões que serão necessárias, pelas diferentes formas de absorção/reação de cada paciente.
 
-28. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+28. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 29. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -505,11 +505,11 @@ Pude esclarecer todas minhas duvidas relacionadas com o anteriormente exposto e 
     tituloDoc: r'''CONSENTIMENTO INFORMADO PARA O TRATAMENTO COM AQUALYX™''',
     texto: r'''DECLARO
 
-Que a Médica Clara Jorge, com cédula profissional nº. 57166, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com AQUALYX™.
+Que {a_dra} {nome_medico}, com cédula profissional nº {cedula}, me explicou que é conveniente, na minha situação clínica, proceder ao tratamento com AQUALYX™.
 
-Conheço pessoalmente a Dra. e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
+Conheço pessoalmente {a_dra} {nome_medico} e o seu título profissional; aceito que atua de forma responsável no meu tratamento. Reconheço e aceito a sua capacitação profissional para realizar o tratamento proposto.
 
-A minha consulta com a Dra. Clara Jorge e a conversa com ela, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
+A minha consulta com {a_dra} {nome_medico} e a conversa com {ela}, teve uma duração suficiente para valorizar adequadamente e com tranquilidade a informação recebida, assim como os riscos e os benefícios do tratamento ao qual desejo submeter-me.
 
 DESCRIÇÃO DO PROCEDIMENTO, NECESSIDADES E ALTERNATIVAS
 
@@ -563,7 +563,7 @@ Recebi uma cópia deste formulário de consentimento. O meu consentimento e auto
 
 22. Nenhuma garantia foi dada por ninguém quanto aos resultados que podem ser obtidos por este tratamento.
 
-14. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações da médica para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
+14. COMPROMETO-ME a seguir fielmente, o melhor possível, as indicações {da_medica} para antes, durante e depois do tratamento anteriormente mencionado. Ficando sob minha responsabilidade, o cumprimento das medidas pós-tratamento recomendadas.
 
 15. CONFIRMO de não haver omitido ou alterado os meus dados e antecedentes clínico- cirúrgicos, especialmente os relacionados a alergias e doenças ou riscos pessoais.
 
@@ -639,7 +639,7 @@ O QUE É NORMAL
 
 PRÓXIMAS SESSÕES
 
-- O número de sessões e o intervalo entre elas serão indicados pela médica.
+- O número de sessões e o intervalo entre elas serão indicados {pela_medica}.
 
 QUANDO CONTACTAR A CLÍNICA
 
@@ -715,7 +715,7 @@ O QUE É NORMAL
 PROTEÇÃO SOLAR
 
 - Utilize protetor solar de amplo espectro todos os dias e evite a exposição solar direta.
-- Evite esfoliantes, ácidos e retinoides até indicação da médica.
+- Evite esfoliantes, ácidos e retinoides até indicação {da_medica}.
 
 QUANDO CONTACTAR A CLÍNICA
 
@@ -731,7 +731,7 @@ QUANDO CONTACTAR A CLÍNICA
 
 - Utilize apenas os produtos de limpeza e hidratação recomendados.
 - Não retire a pele que descama; deixe-a cair naturalmente.
-- Evite esfoliantes, ácidos, retinoides e outros produtos irritantes até indicação da médica.
+- Evite esfoliantes, ácidos, retinoides e outros produtos irritantes até indicação {da_medica}.
 - Evite sauna, banho turco, piscina e exercício físico que provoque muito suor nas primeiras 48 horas.
 
 O QUE É NORMAL
@@ -756,7 +756,7 @@ QUANDO CONTACTAR A CLÍNICA
 
 - Evite movimentos faciais exagerados (bocejar muito, gargalhar, abrir muito a boca).
 - Durma de barriga para cima, com a cabeça ligeiramente elevada.
-- Evite massagens, tratamentos faciais, sauna, banho turco e exercício físico intenso, conforme indicação da médica.
+- Evite massagens, tratamentos faciais, sauna, banho turco e exercício físico intenso, conforme indicação {da_medica}.
 - Mantenha uma higiene suave da zona tratada, sem esfregar.
 
 O QUE É NORMAL
@@ -787,7 +787,7 @@ O QUE É NORMAL
 
 PRÓXIMAS SESSÕES
 
-- Os intervalos entre tratamentos devem ser de três a quatro semanas, conforme indicação da médica.
+- Os intervalos entre tratamentos devem ser de três a quatro semanas, conforme indicação {da_medica}.
 
 QUANDO CONTACTAR A CLÍNICA
 

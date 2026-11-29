@@ -1,14 +1,15 @@
-/// Muda a versão sempre que alterares o texto: fica registada em cada consentimento.
-const versaoConsentimento = 'fotos-v1';
+import '../../data/models.dart';
 
-/// PREENCHER: nome da clínica / médico responsável pelo tratamento dos dados.
-const clinicaResponsavel = '[NOME DA CLÍNICA / MÉDICO RESPONSÁVEL]';
+/// Muda a versão sempre que alterares o texto: fica registada em cada consentimento.
+/// v2: o responsável pelo tratamento passa a vir dos dados do médico/a.
+const versaoConsentimento = 'fotos-v2';
 
 /// Texto do consentimento. Deve ser revisto por um jurista / encarregado de proteção de dados.
-const textoConsentimento = '''
+/// O responsável pelo tratamento vem dos dados do médico/a ([medico]).
+String textoConsentimento(PerfilMedico? medico) => '''
 CONSENTIMENTO PARA RECOLHA E TRATAMENTO DE IMAGENS
 
-Responsável pelo tratamento: $clinicaResponsavel.
+Responsável pelo tratamento: ${medico?.responsavel ?? '________________'}.
 
 No âmbito da minha consulta de medicina estética são recolhidas fotografias do meu rosto e/ou corpo. Estas imagens constituem dados de saúde, uma categoria especial de dados pessoais.
 

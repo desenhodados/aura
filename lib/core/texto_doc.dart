@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/models.dart';
 import 'formatos.dart';
+import 'medico.dart';
 
 /// Um bloco é um título se estiver todo em maiúsculas (ex.: "DECLARO").
 bool ehTituloBloco(String b) {
@@ -19,12 +20,13 @@ List<String> blocosDe(String texto) => texto
     .toList();
 
 /// Substitui {nome}, {primeiro_nome} e {data} no texto de um modelo.
-String substituirMarcadores(String texto, Paciente p, DateTime data) => texto
-    .replaceAll('{nome}', p.nome)
-    .replaceAll('{primeiro_nome}', primeiroNome(p.nome))
-    .replaceAll(
-        '{data}',
-        '${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}/${data.year}');
+String substituirMarcadores(String texto, Paciente p, DateTime data,
+        {PerfilMedico? medico}) =>
+    substituirMarcadoresMedico(texto, medico)
+        .replaceAll('{nome}', p.nome)
+        .replaceAll('{primeiro_nome}', primeiroNome(p.nome))
+        .replaceAll('{data}',
+            '${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}/${data.year}');
 
 /// Mostra o texto de um documento (títulos a negrito).
 class TextoDocumento extends StatelessWidget {
@@ -39,8 +41,7 @@ class TextoDocumento extends StatelessWidget {
       children: [
         for (final b in blocos)
           Padding(
-            padding: EdgeInsets.only(
-                top: ehTituloBloco(b) ? 10 : 0, bottom: 8),
+            padding: EdgeInsets.only(top: ehTituloBloco(b) ? 10 : 0, bottom: 8),
             child: Text(
               b,
               style: TextStyle(

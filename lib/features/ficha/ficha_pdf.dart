@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import '../../core/documento_pdf.dart' show conteudoDocumento;
+import '../../core/documento_pdf.dart' show conteudoDocumento, cabecalhoMedico;
 import '../../core/formatos.dart';
 import '../../data/models.dart';
 import '../consent/consent_texto.dart';
@@ -39,8 +39,10 @@ Future<Uint8List> gerarPdfFicha(
   List<TratamentoRealizado> tratamentosRealizados = const [],
   List<FotoPdf> rotulos = const [],
   List<FotoPdf> fotos = const [],
+  PerfilMedico? medico,
 }) async {
-  final doc = pw.Document(title: 'Ficha de avaliação - ${p.nome}', author: 'Aura');
+  final doc =
+      pw.Document(title: 'Ficha de avaliação - ${p.nome}', author: 'Aura');
   final fmt = DateFormat('dd/MM/yyyy');
   final fmtHora = DateFormat('dd/MM/yyyy HH:mm');
 
@@ -61,7 +63,8 @@ Future<Uint8List> gerarPdfFicha(
         child: pw.Text(t,
             style: pw.TextStyle(
                 fontSize: 9,
-                fontWeight: negrito ? pw.FontWeight.bold : pw.FontWeight.normal)),
+                fontWeight:
+                    negrito ? pw.FontWeight.bold : pw.FontWeight.normal)),
       );
 
   pw.Widget tabela(List<Linha> linhas) => pw.Table(
@@ -132,6 +135,7 @@ Future<Uint8List> gerarPdfFicha(
                       fontSize: 11, color: PdfColors.grey700)),
             ],
           ),
+          cabecalhoMedico(medico),
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
@@ -314,7 +318,7 @@ Future<Uint8List> gerarPdfFicha(
       if (consent != null) ...[
         barra('Consentimento para recolha de imagens'),
         pw.SizedBox(height: 6),
-        pw.Text(textoConsentimento.trim(),
+        pw.Text(textoConsentimento(medico).trim(),
             style: const pw.TextStyle(fontSize: 8, lineSpacing: 1.5)),
         pw.SizedBox(height: 6),
         tabela([
@@ -363,6 +367,7 @@ Future<Uint8List> gerarPdfFicha(
           codigo: (x.consentimento.hashDocumento ?? '').length >= 16
               ? x.consentimento.hashDocumento!.substring(0, 16)
               : null,
+          medicoTxt: x.consentimento.medicoTxt,
         ),
       ],
     ],

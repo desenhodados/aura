@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/aura_simbolo.dart';
+import '../../core/providers.dart';
 import '../../core/tema.dart';
 
 class SplashPage extends StatefulWidget {
@@ -25,8 +27,8 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
     parent: _entrada,
     curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
   );
-  late final Animation<double> _simboloEscala = Tween(begin: 0.85, end: 1.0)
-      .animate(CurvedAnimation(
+  late final Animation<double> _simboloEscala =
+      Tween(begin: 0.85, end: 1.0).animate(CurvedAnimation(
     parent: _entrada,
     curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
   ));
@@ -43,7 +45,12 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 3200), () {
-      if (mounted) context.go('/');
+      if (!mounted) return;
+      // Sem dados do médico/a ainda: pede-os antes de entrar na app.
+      final perfil = ProviderScope.containerOf(context, listen: false)
+          .read(repoProvider)
+          .perfilMedico;
+      context.go(perfil == null ? '/perfil/inicio' : '/');
     });
   }
 
@@ -103,8 +110,9 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
               FadeTransition(
                 opacity: _nomeFade,
                 child: SlideTransition(
-                  position: Tween(begin: const Offset(0, 0.15), end: Offset.zero)
-                      .animate(_nomeFade),
+                  position:
+                      Tween(begin: const Offset(0, 0.15), end: Offset.zero)
+                          .animate(_nomeFade),
                   child: Text(
                     'AURA',
                     style: fonteTitulo.copyWith(
@@ -120,7 +128,8 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
                 opacity: _legendaFade,
                 child: Column(
                   children: [
-                    Container(width: 56, height: 1.5, color: AuraCores.rosaDourado),
+                    Container(
+                        width: 56, height: 1.5, color: AuraCores.rosaDourado),
                     const SizedBox(height: 14),
                     Text(
                       'medicina estética',

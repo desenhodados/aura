@@ -243,6 +243,7 @@ class _CartaoTratamento extends ConsumerWidget {
             cabecalho: [('Paciente', p.nome), ('Data', fmt.format(t.data))],
             imagens: rotulo == null ? const [] : [rotulo],
             rodape: 'Aura · ${p.nome} · registo do tratamento',
+            medico: ref.read(repoProvider).perfilMedico,
           ),
         ),
       ),
