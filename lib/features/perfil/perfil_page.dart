@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:signature/signature.dart';
 import '../../core/interacao.dart';
 import '../../core/medico.dart';
 import '../../core/providers.dart';
@@ -27,6 +28,14 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   bool? _feminino;
   bool _aGuardar = false;
   bool _tentou = false; // já carregou em Guardar (para mostrar avisos)
+
+  // Assinatura (só no primeiro arranque; depois faz-se em Configurações).
+  final _sig = SignatureController(
+    penStrokeWidth: 3,
+    penColor: Colors.black,
+    exportBackgroundColor: Colors.white,
+  );
+  bool _desenhando = false; // bloqueia o scroll enquanto assina
   late final String _original;
 
   List<TextEditingController> get _campos =>
@@ -51,6 +60,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     for (final c in _campos) {
       c.addListener(_atualizar);
     }
+    _sig.addListener(_atualizar);
   }
 
   void _atualizar() {
@@ -62,6 +72,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     for (final c in _campos) {
       c.dispose();
     }
+    _sig.dispose();
     super.dispose();
   }
 
@@ -89,7 +100,13 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     if (!valido) return;
     setState(() => _aGuardar = true);
     try {
-      await ref.read(repoProvider).guardarPerfilMedico(_perfil!);
+      final repo = ref.read(repoProvider);
+      await repo.guardarPerfilMedico(_perfil!);
+      // assinatura feita no ecrã de boas-vindas (opcional)
+      if (widget.inicio && _sig.isNotEmpty) {
+        final png = await _sig.toPngBytes();
+        if (png != null) await repo.guardarAssinaturaMedica(png);
+      }
       if (!mounted) return;
       if (widget.inicio) {
         context.go('/');
@@ -106,6 +123,62 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     }
   }
 
+  Widget _seccaoAssinatura() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(
+                child: Text('A sua assinatura (opcional)',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+              TextButton.icon(
+                onPressed: _sig.isEmpty ? null : _sig.clear,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Limpar'),
+              ),
+            ],
+          ),
+          const Text(
+            'Aparece nos consentimentos informados. Podes fazê-la agora ou '
+            'mais tarde em Configurações > A sua assinatura.',
+            style: TextStyle(fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: AuraCores.rosaDourado),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Listener(
+              onPointerDown: (_) => setState(() => _desenhando = true),
+              onPointerUp: (_) => setState(() => _desenhando = false),
+              onPointerCancel: (_) => setState(() => _desenhando = false),
+              child: Stack(
+                children: [
+                  Signature(
+                    controller: _sig,
+                    height: 180,
+                    backgroundColor: Colors.white,
+                  ),
+                  if (_sig.isEmpty)
+                    const Positioned.fill(
+                      child: IgnorePointer(
+                        child: Center(
+                          child: Text('Assina aqui com o dedo',
+                              style: TextStyle(color: Colors.black38)),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final perfil = _perfil;
@@ -115,6 +188,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     final corpo = Form(
       key: _form,
       child: ListView(
+        physics: _desenhando ? const NeverScrollableScrollPhysics() : null,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -233,6 +307,13 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
               ),
             ),
           ],
+          if (widget.inicio)
+            // com chave: o exemplo acima aparece/desaparece e a assinatura
+            // não pode ser recriada a meio
+            KeyedSubtree(
+              key: const ValueKey('assinatura'),
+              child: _seccaoAssinatura(),
+            ),
           const SizedBox(height: 20),
           FilledButton(
             style: FilledButton.styleFrom(
