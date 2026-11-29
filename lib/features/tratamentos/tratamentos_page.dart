@@ -132,8 +132,7 @@ class TratamentosPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: AuraCard(
                       child: ListTile(
-                        leading: const Icon(Icons.event_outlined,
-                            color: AuraCores.rosa),
+                        leading: const Icon(Icons.event_outlined),
                         title: Text(propostos[i]['tratamento'] ?? ''),
                         subtitle: Text(propostos[i]['data'] ?? ''),
                         trailing: PopupMenuButton<String>(

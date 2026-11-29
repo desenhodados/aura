@@ -89,8 +89,7 @@ class _Lista extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 10),
             child: AuraCard(
               child: ListTile(
-                leading: const Icon(Icons.description_outlined,
-                    color: AuraCores.rosa),
+                leading: const Icon(Icons.description_outlined),
                 title: Text(m.titulo,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text(_primeiraLinha(m.texto),

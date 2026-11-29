@@ -43,7 +43,7 @@ Future<void> abrirEscolherSeccao(
               final n = linhasPreenchidas(s, dados).length;
               return n == 0 ? 'Por preencher' : '$n campo(s) preenchido(s)';
             }()),
-            trailing: const Icon(Icons.edit_outlined, color: AuraCores.rosa),
+            trailing: const Icon(Icons.edit_outlined),
             onTap: () => Navigator.pop(ctx, s),
           ),
       ],

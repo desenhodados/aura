@@ -11,7 +11,7 @@ class SobrePage extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icone, color: AuraCores.rosa),
+            Icon(icone, color: AuraCores.textoSuave),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -58,8 +58,7 @@ class SobrePage extends StatelessWidget {
               style: TextStyle(fontSize: 15, height: 1.4),
             ),
             const SizedBox(height: 22),
-            Text('O que a Aura faz',
-                style: fonteTitulo.copyWith(fontSize: 20)),
+            Text('O que a Aura faz', style: fonteTitulo.copyWith(fontSize: 20)),
             const SizedBox(height: 12),
             _topico(Icons.assignment_outlined, 'Ficha de avaliação inicial',
                 'Identificação (com cartão de cidadão e nº de utente), antecedentes, fototipo, pele e rosto, tratamentos propostos e medidas.'),
@@ -73,7 +72,9 @@ class SobrePage extends StatelessWidget {
                 'Um modelo para cada tratamento, assinado no ecrã pela paciente e pela médica, e o consentimento para recolha de imagens.'),
             _topico(Icons.photo_camera_outlined, 'Fotografias',
                 'Foto do paciente e fotografias de antes e depois, com comparador lado a lado.'),
-            _topico(Icons.mark_email_read_outlined, 'Recomendações pós-tratamento',
+            _topico(
+                Icons.mark_email_read_outlined,
+                'Recomendações pós-tratamento',
                 'Texto pronto para cada tratamento, para enviar por WhatsApp, e-mail ou PDF.'),
             _topico(Icons.picture_as_pdf_outlined, 'PDF da ficha',
                 'A ficha completa, com os consentimentos assinados, para imprimir ou partilhar.'),

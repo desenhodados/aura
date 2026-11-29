@@ -30,7 +30,7 @@ class ConfiguracoesPage extends ConsumerWidget {
     required VoidCallback onTap,
   }) =>
       ListTile(
-        leading: Icon(icone, color: AuraCores.rosa),
+        leading: Icon(icone),
         title: Text(titulo),
         subtitle: Text(subtitulo),
         trailing: const Icon(Icons.chevron_right),
@@ -56,7 +56,6 @@ class ConfiguracoesPage extends ConsumerWidget {
               modo == ThemeMode.dark
                   ? Icons.dark_mode_outlined
                   : Icons.light_mode_outlined,
-              color: AuraCores.rosa,
             ),
             title: const Text('Modo escuro'),
             subtitle: Text(

@@ -59,6 +59,7 @@ class PacientePage extends ConsumerWidget {
         (rotulo: 'Nº de utente', valor: p.numeroUtente!),
     ];
 
+    final consentValido = consent?.valido ?? false;
     final estadoConsent = consent == null
         ? 'Por assinar'
         : consent.revogadoEm != null
@@ -117,30 +118,39 @@ class PacientePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          _Cabecalho(p, podeFotografar: consent?.valido ?? false),
+          _Cabecalho(p, podeFotografar: consentValido),
           _Contactos(p),
+
+          // Consentimento por assinar: logo no topo e em destaque,
+          // porque sem ele não se pode fotografar.
+          if (!consentValido) ...[
+            _ConsentimentoPendente(
+              texto: consent?.revogadoEm != null
+                  ? '$estadoConsent. É preciso um novo para voltar a fotografar.'
+                  : 'Sem ele não é possível tirar fotografias.',
+              aoAssinar: () => context.abrir('/paciente/$id/consent'),
+            ),
+            const SizedBox(height: 12),
+          ],
+
           if (ident.isNotEmpty)
             _CartaoSecao('Identificação', ident,
                 aoEditar: () => abrirIdentificacao(context, paciente: p)),
 
-          // Consentimento
-          AuraCard(
-            child: ListTile(
-              leading: Icon(
-                consent?.valido ?? false
-                    ? Icons.verified_outlined
-                    : Icons.draw_outlined,
-                color: consent?.valido ?? false
-                    ? const Color(0xFF7BA37B)
-                    : AuraCores.rosa,
+          // Consentimento assinado: discreto, só para consultar
+          if (consentValido) ...[
+            AuraCard(
+              child: ListTile(
+                leading: const Icon(Icons.verified_outlined,
+                    color: Color(0xFF7BA37B)),
+                title: const Text('Consentimento de imagens'),
+                subtitle: Text(estadoConsent),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.abrir('/paciente/$id/consent'),
               ),
-              title: const Text('Consentimento de imagens'),
-              subtitle: Text(estadoConsent),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.abrir('/paciente/$id/consent'),
             ),
-          ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
+          ],
 
           // Fotografias (anexadas à ficha)
           AuraCard(
@@ -154,8 +164,9 @@ class PacientePage extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.photo_camera_outlined,
-                            color: AuraCores.rosa),
+                        Icon(Icons.photo_camera_outlined,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Text(
@@ -284,6 +295,54 @@ class PacientePage extends ConsumerWidget {
   }
 }
 
+/// Aviso em destaque (âmbar) quando falta o consentimento de imagens.
+class _ConsentimentoPendente extends StatelessWidget {
+  const _ConsentimentoPendente({required this.texto, required this.aoAssinar});
+  final String texto;
+  final VoidCallback aoAssinar;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: context.alertaFundo,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: context.alertaCor, width: 1.2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              Icon(Icons.draw_outlined, color: context.alertaCor, size: 28),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Consentimento de imagens por assinar',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text(texto),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AuraCores.rosa,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: aoAssinar,
+                child: const Text('Assinar'),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
 class _CartaoSecao extends StatelessWidget {
   const _CartaoSecao(this.titulo, this.linhas, {this.aoEditar});
   final String titulo;
@@ -309,8 +368,7 @@ class _CartaoSecao extends StatelessWidget {
                       IconButton(
                         tooltip: 'Editar',
                         visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.edit_outlined,
-                            size: 20, color: AuraCores.rosa),
+                        icon: const Icon(Icons.edit_outlined, size: 20),
                         onPressed: aoEditar,
                       ),
                   ],
@@ -463,7 +521,7 @@ class _CartaoAcao extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 12),
         child: AuraCard(
           child: ListTile(
-            leading: Icon(icone, color: AuraCores.rosa),
+            leading: Icon(icone),
             title: Text(titulo),
             subtitle: Text(subtitulo),
             trailing: const Icon(Icons.chevron_right),

@@ -192,8 +192,9 @@ class _ConsultaObSheetState extends ConsumerState<ConsultaObSheet> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Icon(Icons.calculate_outlined,
-                          color: AuraCores.rosa),
+                      Icon(Icons.calculate_outlined,
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant),
                       const SizedBox(width: 12),
                       Expanded(
                         child: imc == null

@@ -29,9 +29,7 @@ class AuraDrawer extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      context.escuro
-                          ? AuraCores.fundoEscuro
-                          : AuraCores.fundo,
+                      context.escuro ? AuraCores.fundoEscuro : AuraCores.fundo,
                       context.escuro
                           ? AuraCores.fundoEscuroFim
                           : AuraCores.fundoFim,
@@ -61,26 +59,22 @@ class AuraDrawer extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 8),
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.cake_outlined,
-                          color: AuraCores.rosa),
+                      leading: const Icon(Icons.cake_outlined),
                       title: const Text('Aniversários'),
                       onTap: () => _ir(context, '/aniversarios'),
                     ),
                     ListTile(
-                      leading: const Icon(Icons.settings_outlined,
-                          color: AuraCores.rosa),
+                      leading: const Icon(Icons.settings_outlined),
                       title: const Text('Configurações'),
                       onTap: () => _ir(context, '/configuracoes'),
                     ),
                     ListTile(
-                      leading: const Icon(Icons.rate_review_outlined,
-                          color: AuraCores.rosa),
+                      leading: const Icon(Icons.rate_review_outlined),
                       title: const Text('Feedback'),
                       onTap: () => _ir(context, '/feedback'),
                     ),
                     ListTile(
-                      leading: const Icon(Icons.info_outline,
-                          color: AuraCores.rosa),
+                      leading: const Icon(Icons.info_outline),
                       title: const Text('Sobre nós'),
                       onTap: () => _ir(context, '/sobre'),
                     ),

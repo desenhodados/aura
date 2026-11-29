@@ -56,7 +56,24 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
     final f = await _repo.lerFicha(widget.pacienteId);
     _dados.addAll(dadosDe(f));
     _trat.addAll(tratamentosDe(f));
-    if (mounted) setState(() => _carregado = true);
+    // retoma onde ficou da última vez (em vez de recomeçar no passo 1)
+    final retomar = passoParaRetomar(_dados);
+    if (!mounted) return;
+    setState(() {
+      _passo = retomar;
+      _carregado = true;
+    });
+    if (retomar > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Continuas onde ficaste: ${secoes[retomar].titulo}'),
+        action: SnackBarAction(
+          label: 'Ir ao início',
+          onPressed: () {
+            if (mounted) setState(() => _passo = 0);
+          },
+        ),
+      ));
+    }
   }
 
   void _alterou() {
