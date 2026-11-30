@@ -13,6 +13,17 @@ Não há geração de código (build_runner). Funciona em Android, iOS e web.
 Tudo fica guardado localmente e **encriptado (AES)**: registos, fotografias e assinaturas.
 A chave de encriptação fica no Keychain (iOS) / Keystore (Android).
 
+## Bloqueio da app (Face ID, impressão digital, padrão ou PIN)
+Em **Configurações > Segurança > Bloquear a app**. A app pede a autenticação do aparelho ao abrir e depois de 5 minutos fora dela; em segundo plano o conteúdo fica escondido.
+- **Web**: usa uma chave de acesso (passkey) do aparelho. Com suporte PRF (iOS 18+, Android com Chrome, ...), a chave dos dados fica cifrada por ela e deixa de estar no navegador. Se a chave de acesso "Aura" for apagada das definições do aparelho, os dados só se recuperam com uma cópia de segurança.
+- **Android/iOS** (`local_auth`): a chave dos dados já está no Keystore/Keychain.
+  - Android: `MainActivity` tem de estender `FlutterFragmentActivity` e o `AndroidManifest.xml` precisa de `<uses-permission android:name="android.permission.USE_BIOMETRIC"/>`.
+  - iOS: em `ios/Runner/Info.plist`:
+```xml
+<key>NSFaceIDUsageDescription</key>
+<string>A Aura usa o Face ID para proteger os dados dos pacientes.</string>
+```
+
 ## Permissões (câmara e fotos)
 **iOS** - em `ios/Runner/Info.plist`:
 ```xml

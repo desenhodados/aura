@@ -74,7 +74,9 @@ Os dados ficam no dispositivo até serem apagados pelo utilizador (por exemplo, 
 
 SEGURANÇA
 
-Além da encriptação, recomenda-se: proteger o dispositivo com código ou biometria, manter o sistema atualizado, não partilhar o dispositivo, fazer cópias de segurança regulares e usar palavras-passe fortes. Em caso de perda ou roubo do dispositivo, o responsável pelo tratamento deve avaliar a necessidade de notificar a CNPD (artigo 33.º do RGPD).
+A app pode ser bloqueada com a autenticação do próprio aparelho (Face ID, impressão digital, padrão ou PIN), em Configurações > Segurança. Na versão web, quando o aparelho o permite, a chave de encriptação passa a ficar protegida por essa autenticação e deixa de estar guardada no navegador.
+
+Além disso, recomenda-se: proteger o dispositivo com código ou biometria, manter o sistema atualizado, não partilhar o dispositivo, fazer cópias de segurança regulares e usar palavras-passe fortes. Em caso de perda ou roubo do dispositivo, o responsável pelo tratamento deve avaliar a necessidade de notificar a CNPD (artigo 33.º do RGPD).
 
 DIREITOS DOS TITULARES DOS DADOS
 

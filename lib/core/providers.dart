@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models.dart';
 import '../data/repositorio.dart';
+import 'bloqueio/bloqueio.dart';
 
 final repoProvider = Provider<Repositorio>(
   (ref) => throw UnimplementedError('repoProvider não inicializado'),
@@ -76,3 +77,15 @@ final todosPacientesProvider = StreamProvider<List<Paciente>>(
 /// Dados do médico/a (null até serem preenchidos no primeiro arranque).
 final perfilMedicoProvider = StreamProvider<PerfilMedico?>(
     (ref) => ref.watch(repoProvider).perfilMedicoStream());
+
+/// Estado do bloqueio da app (impressão digital / Face ID / padrão / PIN).
+typedef EstadoBloqueio = ({bool disponivel, bool ativo, bool protegeChave});
+
+final estadoBloqueioProvider = FutureProvider<EstadoBloqueio>((ref) async {
+  final ativo = await Bloqueio.ativo();
+  return (
+    disponivel: ativo || await Bloqueio.disponivel(),
+    ativo: ativo,
+    protegeChave: ativo && await Bloqueio.protegeChave(),
+  );
+});

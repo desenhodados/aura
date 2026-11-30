@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'core/bloqueio/bloqueio.dart';
+import 'core/bloqueio/ecra_bloqueio.dart';
 import 'core/key_store.dart';
 import 'core/providers.dart';
 import 'core/tema.dart';
@@ -51,11 +53,63 @@ Future<void> main() async {
           ),
         );
   }
-  final repo = await Repositorio.abrir(await KeyStore.obterChave());
-  runApp(ProviderScope(
-    overrides: [repoProvider.overrideWithValue(repo)],
-    child: const AuraApp(),
-  ));
+  runApp(const AuraArranque());
+}
+
+/// Arranque: se o bloqueio estiver ativo, pede a autenticação do aparelho
+/// antes de abrir os dados (na web, a chave dos dados só existe depois dela).
+class AuraArranque extends StatefulWidget {
+  const AuraArranque({super.key});
+  @override
+  State<AuraArranque> createState() => _AuraArranqueState();
+}
+
+class _AuraArranqueState extends State<AuraArranque> {
+  Repositorio? _repo;
+  bool _bloqueado = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _iniciar();
+  }
+
+  Future<void> _iniciar() async {
+    if (await Bloqueio.ativo()) {
+      if (mounted) setState(() => _bloqueado = true);
+      return;
+    }
+    await _abrir(await KeyStore.obterChave());
+  }
+
+  Future<void> _abrir(List<int> chave) async {
+    final repo = await Repositorio.abrir(chave);
+    KeyStore.emUso = chave;
+    if (mounted) setState(() => _repo = repo);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = _repo;
+    if (repo != null) {
+      return ProviderScope(
+        overrides: [repoProvider.overrideWithValue(repo)],
+        child: const AuraApp(),
+      );
+    }
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: temaAura(),
+      darkTheme: temaAuraEscuro(),
+      locale: const Locale('pt', 'PT'),
+      supportedLocales: const [Locale('pt', 'PT')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: _bloqueado
+          ? EcraBloqueio(
+              aoDesbloquear: () async => _abrir(await Bloqueio.desbloquear()))
+          : const Scaffold(body: Center(child: CircularProgressIndicator())),
+    );
+  }
 }
 
 CustomTransitionPage<void> _fade(Widget child) => CustomTransitionPage<void>(
@@ -182,5 +236,8 @@ class AuraApp extends ConsumerWidget {
         supportedLocales: const [Locale('pt', 'PT')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: _router,
+        // bloqueia de novo depois de algum tempo fora da app
+        builder: (context, child) =>
+            GuardaBloqueio(child: child ?? const SizedBox.shrink()),
       );
 }
