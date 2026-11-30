@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'providers.dart';
 import 'aura_simbolo.dart';
 import 'tema.dart';
 import 'versao.dart';
 
-/// Menu lateral: Aniversários, Configurações, Feedback, Sobre nós,
+/// Menu lateral: Médicos, Aniversários, Configurações, Feedback, Sobre nós,
 /// Privacidade, Termos e a versão.
 class AuraDrawer extends StatelessWidget {
   const AuraDrawer({super.key});
@@ -59,6 +61,22 @@ class AuraDrawer extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.only(top: 8),
                   children: [
+                    // médico ativo (toque para mudar, adicionar ou remover)
+                    Consumer(builder: (context, ref, _) {
+                      final ativo = ref.watch(perfilMedicoProvider).valueOrNull;
+                      final n =
+                          (ref.watch(medicosProvider).valueOrNull ?? const [])
+                              .length;
+                      return ListTile(
+                        leading: const Icon(Icons.badge_outlined),
+                        title: const Text('Médicos'),
+                        subtitle: ativo == null
+                            ? null
+                            : Text('Ativo: ${ativo.nomeComTitulo}'
+                                '${n > 1 ? ' · $n médicos' : ''}'),
+                        onTap: () => _ir(context, '/medicos'),
+                      );
+                    }),
                     ListTile(
                       leading: const Icon(Icons.cake_outlined),
                       title: const Text('Aniversários'),

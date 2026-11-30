@@ -42,6 +42,8 @@ class ConfiguracoesPage extends ConsumerWidget {
     final modo = ref.watch(temaModoProvider);
     final ultima = ref.watch(ultimaCopiaProvider).valueOrNull;
     final perfil = ref.watch(perfilMedicoProvider).valueOrNull;
+    final nMedicos =
+        (ref.watch(medicosProvider).valueOrNull ?? const []).length;
     final fmt = DateFormat('dd/MM/yyyy HH:mm');
 
     return Scaffold(
@@ -76,11 +78,12 @@ class ConfiguracoesPage extends ConsumerWidget {
           _seccao('Documentos'),
           _item(
             icone: Icons.badge_outlined,
-            titulo: 'Os seus dados',
+            titulo: 'Médicos',
             subtitulo: perfil == null
-                ? 'Nome, cédula profissional, clínica e contactos'
-                : perfil.identificacao,
-            onTap: () => context.abrir('/perfil'),
+                ? 'Adicionar, editar e remover médicos e assinaturas'
+                : 'Ativo: ${perfil.nomeComTitulo}'
+                    '${nMedicos > 1 ? ' · $nMedicos médicos' : ''}',
+            onTap: () => context.abrir('/medicos'),
           ),
           _item(
             icone: Icons.description_outlined,
@@ -88,12 +91,6 @@ class ConfiguracoesPage extends ConsumerWidget {
             subtitulo:
                 'Consentimentos informados e recomendações pós-tratamento',
             onTap: () => context.abrir('/modelos'),
-          ),
-          _item(
-            icone: Icons.draw_outlined,
-            titulo: 'A sua assinatura',
-            subtitulo: 'Guardada uma vez e usada nos consentimentos',
-            onTap: () => context.abrir('/assinatura-medica'),
           ),
 
           // ---------- Dados ----------

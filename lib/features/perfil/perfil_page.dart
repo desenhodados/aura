@@ -10,14 +10,17 @@ import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../legal/legal_page.dart';
 
-/// Dados do médico/a.
+/// Dados de um médico/a.
 ///
-/// No primeiro arranque ([inicio] = true) é um assistente em dois passos:
-/// 1. dados profissionais; 2. assinatura (opcional, pode ficar para depois).
-/// Em Configurações ([inicio] = false) só edita os dados.
+/// - Primeiro arranque ([inicio]) e "Adicionar médico" ([novo]): assistente
+///   em dois passos: 1. dados profissionais; 2. assinatura (opcional).
+/// - Editar ([medicoId], ou o médico ativo se null): só os dados.
 class PerfilPage extends ConsumerStatefulWidget {
-  const PerfilPage({super.key, this.inicio = false});
+  const PerfilPage(
+      {super.key, this.inicio = false, this.novo = false, this.medicoId});
   final bool inicio;
+  final bool novo;
+  final String? medicoId;
   @override
   ConsumerState<PerfilPage> createState() => _PerfilPageState();
 }
@@ -32,7 +35,11 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   bool? _feminino;
   bool _aGuardar = false;
   bool _tentou = false; // já tentou avançar/guardar (para mostrar avisos)
-  int _passo = 0; // só no primeiro arranque: 0 = dados, 1 = assinatura
+  int _passo = 0; // no assistente: 0 = dados, 1 = assinatura
+  String _id = ''; // médico a editar ('' = novo)
+
+  /// Assistente em dois passos (primeiro arranque ou novo médico).
+  bool get _assistente => widget.inicio || widget.novo;
   final _scroll = ScrollController();
 
   /// Muda de passo e volta ao topo da página.
@@ -60,7 +67,13 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   @override
   void initState() {
     super.initState();
-    final p = ref.read(repoProvider).perfilMedico;
+    final repo = ref.read(repoProvider);
+    final p = widget.novo
+        ? null
+        : (widget.medicoId != null
+            ? repo.medico(widget.medicoId!)
+            : repo.perfilMedico);
+    _id = p?.id ?? '';
     _nome = TextEditingController(text: p?.nome ?? '');
     _cedula = TextEditingController(text: p?.cedula ?? '');
     _clinica = TextEditingController(text: p?.clinica ?? '');
@@ -98,6 +111,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
       : PerfilMedico(
           nome: _nome.text.trim(),
           feminino: _feminino!,
+          id: _id,
           cedula: _cedula.text.trim(),
           clinica: _opcional(_clinica),
           telefone: _opcional(_telefone),
@@ -120,28 +134,38 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   /// Guarda os dados (e a assinatura, se [comAssinatura] e existir).
   Future<void> _guardar({bool comAssinatura = false}) async {
     if (_aGuardar) return;
-    if (!widget.inicio && !_validarDados()) return;
+    if (!_assistente && !_validarDados()) return;
     setState(() => _aGuardar = true);
+    final String id;
     try {
       final repo = ref.read(repoProvider);
-      await repo.guardarPerfilMedico(_perfil!);
+      id = await repo.guardarMedico(_perfil!);
       if (comAssinatura && _sig.isNotEmpty) {
         final png = await _sig.toPngBytes();
-        if (png != null) await repo.guardarAssinaturaMedica(png);
-      }
-      if (!mounted) return;
-      if (widget.inicio) {
-        context.go('/');
-      } else {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Dados guardados')));
-        context.pop();
+        if (png != null) await repo.guardarAssinaturaMedica(png, medicoId: id);
       }
     } catch (e, st) {
       if (!mounted) return;
       setState(() => _aGuardar = false);
       await avisarErro(
           context, 'Não foi possível guardar os dados. Tente de novo.', e, st);
+      return;
+    }
+    if (!mounted) return;
+    if (widget.inicio) {
+      context.go('/');
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(widget.novo
+            ? '${_perfil!.nomeComTitulo} adicionado(a)'
+            : 'Dados guardados')));
+    // aberto a partir da lista de médicos: volta lá; se não houver ecrã
+    // anterior (ex.: endereço aberto diretamente), vai para a lista
+    if (context.canPop()) {
+      context.pop(id);
+    } else {
+      context.go('/medicos');
     }
   }
 
@@ -203,7 +227,8 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
         ),
       );
 
-  /// Cabeçalho do primeiro arranque: símbolo, boas-vindas e passos.
+  /// Cabeçalho do assistente: símbolo e boas-vindas (só no primeiro
+  /// arranque) e os passos.
   Widget _cabecalho() {
     final suave = Theme.of(context).colorScheme.onSurfaceVariant;
     Widget etapa(int n, String nome) {
@@ -235,20 +260,29 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
-        const Center(child: AuraSimbolo(tamanho: 72)),
-        const SizedBox(height: 6),
-        Text('Bem-vindo(a) à Aura',
+        if (widget.inicio) ...[
+          const SizedBox(height: 8),
+          const Center(child: AuraSimbolo(tamanho: 72)),
+          const SizedBox(height: 6),
+          Text('Bem-vindo(a) à Aura',
+              textAlign: TextAlign.center,
+              style: fonteTitulo.copyWith(fontSize: 26)),
+          const SizedBox(height: 6),
+          Text(
+            'Configure o seu perfil profissional. Estes dados identificam-no(a) '
+            'nos consentimentos, nas recomendações e nos documentos PDF.',
             textAlign: TextAlign.center,
-            style: fonteTitulo.copyWith(fontSize: 26)),
-        const SizedBox(height: 6),
-        Text(
-          'Configure o seu perfil profissional. Estes dados identificam-no(a) '
-          'nos consentimentos, nas recomendações e nos documentos PDF.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: suave, height: 1.35),
-        ),
-        const SizedBox(height: 20),
+            style: TextStyle(color: suave, height: 1.35),
+          ),
+          const SizedBox(height: 20),
+        ] else ...[
+          Text(
+            'Os dados e a assinatura do novo médico/a ficam guardados nesta '
+            'app. Pode escolher quem assina em cada consentimento.',
+            style: TextStyle(color: suave, height: 1.35),
+          ),
+          const SizedBox(height: 16),
+        ],
         Row(
           children: [
             etapa(1, 'Dados profissionais'),
@@ -406,7 +440,9 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     return [
       _cartao(
         icone: Icons.draw_outlined,
-        titulo: 'A sua assinatura',
+        titulo: widget.novo && perfil != null
+            ? 'Assinatura de ${perfil.nomeComTitulo}'
+            : 'A sua assinatura',
         subtitulo: 'Colocada automaticamente nos consentimentos informados',
         filhos: [
           Container(
@@ -476,7 +512,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
       ),
       const SizedBox(height: 10),
       Text(
-        'Pode também assinar mais tarde em Configurações › A sua assinatura.',
+        'Pode também assinar mais tarde em Configurações › Médicos.',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 13, color: suave),
       ),
@@ -493,7 +529,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   /// Botões fixos no fundo do ecrã (não ficam escondidos no fim da lista).
   Widget _barraBotoes() {
     final List<Widget> botoes;
-    if (!widget.inicio) {
+    if (!_assistente) {
       botoes = [
         FilledButton(
           style: _estiloPrincipal,
@@ -541,13 +577,15 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
           onPressed: _aGuardar ? null : () => _guardar(),
           child: const Text('Assinar mais tarde'),
         ),
-        const Text(
-          'Ao concluir, aceita os Termos de Utilização e a Política de '
-          'Privacidade da Aura.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12),
-        ),
-        const LigacoesLegais(),
+        if (widget.inicio) ...[
+          const Text(
+            'Ao concluir, aceita os Termos de Utilização e a Política de '
+            'Privacidade da Aura.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12),
+          ),
+          const LigacoesLegais(),
+        ],
       ];
     }
     return Material(
@@ -568,7 +606,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
 
   @override
   Widget build(BuildContext context) {
-    final assinatura = widget.inicio && _passo == 1;
+    final assinatura = _assistente && _passo == 1;
     final corpo = Form(
       key: _form,
       // depois da 1ª tentativa, os avisos atualizam-se enquanto se escreve
@@ -581,8 +619,8 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          if (widget.inicio) _cabecalho(),
-          if (!widget.inicio) ...[
+          if (_assistente) _cabecalho(),
+          if (!_assistente) ...[
             Text(
               'Estes dados aparecem nos consentimentos, nas recomendações e '
               'nos PDFs. Os documentos já assinados não mudam.',
@@ -600,7 +638,12 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
       appBar: widget.inicio
           ? null
           : AppBar(
-              title: Text('Os seus dados',
+              title: Text(
+                  widget.novo
+                      ? 'Adicionar médico'
+                      : (widget.medicoId == null
+                          ? 'Os seus dados'
+                          : 'Dados do médico'),
                   style: fonteTitulo.copyWith(fontSize: 20)),
             ),
       body: SafeArea(bottom: false, child: corpo),
@@ -609,6 +652,23 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
 
     // Primeiro arranque: não há para onde voltar; "voltar" no passo 2
     // regressa ao passo 1.
+    if (widget.novo) {
+      // novo médico: no passo 2 "voltar" regressa ao passo 1; no passo 1
+      // pergunta antes de perder o que foi escrito
+      return PopScope(
+        canPop: _passo == 0 && (!_alterado || _aGuardar),
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop || _aGuardar) return;
+          if (_passo == 1) {
+            _irParaPasso(0);
+          } else if (await confirmarSairSemGuardar(context) &&
+              context.mounted) {
+            Navigator.of(context).pop();
+          }
+        },
+        child: pagina,
+      );
+    }
     if (widget.inicio) {
       return PopScope(
         canPop: false,

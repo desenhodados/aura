@@ -64,6 +64,7 @@ class Repositorio {
     );
     await r._semearModelos();
     await r._migrarModelosMedico();
+    await r._migrarParaVariosMedicos();
     return r;
   }
 
@@ -91,17 +92,120 @@ class Repositorio {
     await _meta.put('modelosMedicoV1', '1');
   }
 
-  // ---------- dados do médico/a ----------
+  // ---------- médicos (podem ser vários na mesma app) ----------
+  //
+  // 'medicos'     -> lista JSON de PerfilMedico (cada um com a sua assinatura)
+  // 'medicoAtivo' -> id do médico/a que está a usar a app (documentos novos)
+  // Versões anteriores tinham um só médico em 'perfilMedico' e a assinatura
+  // em 'assinaturaMedica': são convertidos em [_migrarParaVariosMedicos].
+
+  /// Uma vez: passa o médico único (versões anteriores) para a lista.
+  Future<void> _migrarParaVariosMedicos() async {
+    if (_meta.containsKey('medicos')) return;
+    final antigo = _meta.get('perfilMedico');
+    if (antigo == null) return; // ainda sem médico: fica para o arranque
+    final m = PerfilMedico.fromJson(_m(antigo))
+        .com(id: _novoIdMedico(), assinatura: _meta.get('assinaturaMedica'));
+    await _guardarLista([m]);
+    await _meta.put('medicoAtivo', m.id);
+    await _meta.delete('perfilMedico');
+    await _meta.delete('assinaturaMedica');
+  }
+
+  static String _novoIdMedico() =>
+      'med_${DateTime.now().microsecondsSinceEpoch}';
+
+  Future<void> _guardarLista(List<PerfilMedico> lista) =>
+      _meta.put('medicos', jsonEncode([for (final m in lista) m.toJson()]));
+
+  /// Todos os médicos registados nesta app.
+  List<PerfilMedico> get medicos {
+    final s = _meta.get('medicos');
+    if (s == null) return const [];
+    return [
+      for (final j in jsonDecode(s) as List)
+        PerfilMedico.fromJson(Map<String, dynamic>.from(j as Map)),
+    ];
+  }
+
+  Stream<List<PerfilMedico>> medicosStream() =>
+      _observar<List<PerfilMedico>>(_meta, () => medicos);
+
+  PerfilMedico? medico(String id) {
+    for (final m in medicos) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  /// Médico/a ativo (o que aparece nos documentos novos).
+  /// Se o id guardado já não existir, usa o primeiro da lista.
   PerfilMedico? get perfilMedico {
-    final s = _meta.get('perfilMedico');
-    return s == null ? null : PerfilMedico.fromJson(_m(s));
+    final lista = medicos;
+    if (lista.isEmpty) return null;
+    final id = _meta.get('medicoAtivo');
+    return lista.firstWhere((m) => m.id == id, orElse: () => lista.first);
   }
 
   Stream<PerfilMedico?> perfilMedicoStream() =>
       _observar<PerfilMedico?>(_meta, () => perfilMedico);
 
-  Future<void> guardarPerfilMedico(PerfilMedico p) =>
-      _meta.put('perfilMedico', jsonEncode(p.toJson()));
+  Future<void> definirMedicoAtivo(String id) => _meta.put('medicoAtivo', id);
+
+  /// Adiciona (sem id) ou atualiza (com id) um médico. Devolve o id.
+  /// O primeiro médico registado fica ativo.
+  Future<String> guardarMedico(PerfilMedico p) async {
+    final lista = medicos;
+    if (p.id.isEmpty) {
+      // assinatura guardada antes de haver médico (versões anteriores)
+      final solta = lista.isEmpty ? _meta.get('assinaturaMedica') : null;
+      final novo =
+          p.com(id: _novoIdMedico(), assinatura: p.assinatura ?? solta);
+      if (solta != null) await _meta.delete('assinaturaMedica');
+      lista.add(novo);
+      await _guardarLista(lista);
+      if (lista.length == 1) await definirMedicoAtivo(novo.id);
+      return novo.id;
+    }
+    final i = lista.indexWhere((m) => m.id == p.id);
+    if (i < 0) {
+      lista.add(p);
+    } else {
+      // os dados vêm do formulário; a assinatura mantém-se a guardada
+      lista[i] = p.com(
+          assinatura: lista[i].assinatura,
+          semAssinatura: lista[i].assinatura == null);
+    }
+    await _guardarLista(lista);
+    if (lista.length == 1) await definirMedicoAtivo(p.id);
+    return p.id;
+  }
+
+  /// Compatível com o código anterior: guarda os dados do médico ativo
+  /// (ou cria o primeiro médico).
+  Future<void> guardarPerfilMedico(PerfilMedico p) async {
+    final ativo = perfilMedico;
+    await guardarMedico(
+        p.id.isEmpty && ativo != null ? p.com(id: ativo.id) : p);
+  }
+
+  /// Remove um médico e a sua assinatura. Os documentos já assinados não
+  /// mudam: guardam a sua própria cópia do texto e da assinatura.
+  Future<void> removerMedico(String id) async {
+    final lista = medicos;
+    final m = lista.where((x) => x.id == id).toList();
+    if (m.isEmpty) return;
+    if (m.first.assinatura != null) await apagarBlob(m.first.assinatura!);
+    lista.removeWhere((x) => x.id == id);
+    await _guardarLista(lista);
+    if (_meta.get('medicoAtivo') == id) {
+      if (lista.isEmpty) {
+        await _meta.delete('medicoAtivo');
+      } else {
+        await definirMedicoAtivo(lista.first.id);
+      }
+    }
+  }
 
   /// Na primeira vez, cria os modelos de consentimento e de recomendações.
   Future<void> _semearModelos({bool forcar = false}) async {
@@ -406,24 +510,39 @@ class Repositorio {
     await _consTrat.delete(c.id);
   }
 
-  // ---------- assinatura da médica (guardada uma vez) ----------
-  Stream<String?> assinaturaMedica() =>
-      _observar<String?>(_meta, () => _meta.get('assinaturaMedica'));
+  // ---------- assinatura de cada médico/a (guardada uma vez) ----------
+  /// Assinatura do médico [medicoId] (por omissão, o ativo).
+  Stream<String?> assinaturaMedica([String? medicoId]) =>
+      _observar<String?>(_meta, () => chaveAssinaturaDe(medicoId));
 
-  String? get chaveAssinaturaMedica => _meta.get('assinaturaMedica');
+  String? chaveAssinaturaDe([String? medicoId]) =>
+      (medicoId == null ? perfilMedico : medico(medicoId))?.assinatura;
 
-  Future<void> guardarAssinaturaMedica(Uint8List png) async {
-    final antiga = _meta.get('assinaturaMedica');
+  String? get chaveAssinaturaMedica => chaveAssinaturaDe();
+
+  Future<void> guardarAssinaturaMedica(Uint8List png,
+      {String? medicoId}) async {
+    final m = medicoId == null ? perfilMedico : medico(medicoId);
+    if (m == null) return;
     final chave = 'assinatura_medica_${DateTime.now().millisecondsSinceEpoch}';
     await guardarBlob(chave, png);
-    await _meta.put('assinaturaMedica', chave);
-    if (antiga != null) await apagarBlob(antiga);
+    await _trocarAssinatura(m, chave);
   }
 
-  Future<void> removerAssinaturaMedica() async {
-    final antiga = _meta.get('assinaturaMedica');
-    if (antiga != null) await apagarBlob(antiga);
-    await _meta.delete('assinaturaMedica');
+  Future<void> removerAssinaturaMedica({String? medicoId}) async {
+    final m = medicoId == null ? perfilMedico : medico(medicoId);
+    if (m == null) return;
+    await _trocarAssinatura(m, null);
+  }
+
+  Future<void> _trocarAssinatura(PerfilMedico m, String? chave) async {
+    final lista = medicos;
+    final i = lista.indexWhere((x) => x.id == m.id);
+    if (i < 0) return;
+    final antiga = lista[i].assinatura;
+    lista[i] = lista[i].com(assinatura: chave, semAssinatura: chave == null);
+    await _guardarLista(lista);
+    if (antiga != null && antiga != chave) await apagarBlob(antiga);
   }
 
   // ---------- cópia de segurança ----------
@@ -457,8 +576,8 @@ class Repositorio {
       'modelos': _modelos.values.map(_m).toList(),
       'consentimentosTrat': _consTrat.values.map(_m).toList(),
       'tratamentosRealizados': _tratamentos.values.map(_m).toList(),
-      'assinaturaMedica': _meta.get('assinaturaMedica'),
-      'perfilMedico': _meta.get('perfilMedico'),
+      'medicos': _meta.get('medicos'),
+      'medicoAtivo': _meta.get('medicoAtivo'),
       'blobs': blobs,
     };
   }
@@ -477,6 +596,9 @@ class Repositorio {
       await _tratamentos.clear();
       await _blobs.clear();
       await _meta.delete('assinaturaMedica');
+      await _meta.delete('perfilMedico');
+      await _meta.delete('medicos');
+      await _meta.delete('medicoAtivo');
       _cache.clear();
     }
     List<Map<String, dynamic>> lista(String k) => ((d[k] as List?) ?? const [])
@@ -511,19 +633,46 @@ class Repositorio {
     for (final e in blobs.entries) {
       await _blobs.put(e.key, base64Decode(e.value as String));
     }
-    final ass = d['assinaturaMedica'] as String?;
-    if (ass != null && blobs.containsKey(ass)) {
-      await _meta.put('assinaturaMedica', ass);
-    }
-    final perfil = d['perfilMedico'] as String?;
-    if (perfil != null && (substituir || _meta.get('perfilMedico') == null)) {
-      await _meta.put('perfilMedico', perfil);
-    }
+    await _importarMedicos(d, blobs.keys.toSet());
     _cache.clear();
     // cópias antigas não têm modelos: repõe os originais
     if (_modelos.isEmpty) await _semearModelos(forcar: true);
     // cópias antigas podem ter modelos com o nome escrito no texto
     await _migrarModelosMedico(forcar: true);
+  }
+
+  /// Médicos de uma cópia: junta à lista os que ainda não existem.
+  /// Aceita cópias novas (lista de médicos) e antigas (um só médico).
+  Future<void> _importarMedicos(
+      Map<String, dynamic> d, Set<String> blobsDaCopia) async {
+    final vindos = <PerfilMedico>[];
+    final lista = d['medicos'] as String?;
+    if (lista != null) {
+      for (final j in jsonDecode(lista) as List) {
+        vindos.add(PerfilMedico.fromJson(Map<String, dynamic>.from(j as Map)));
+      }
+    } else if (d['perfilMedico'] is String) {
+      final ass = d['assinaturaMedica'] as String?;
+      vindos.add(PerfilMedico.fromJson(_m(d['perfilMedico'] as String)).com(
+          id: _novoIdMedico(),
+          assinatura: ass != null && blobsDaCopia.contains(ass) ? ass : null,
+          semAssinatura: ass == null || !blobsDaCopia.contains(ass)));
+    }
+    if (vindos.isEmpty) return;
+    final atuais = medicos;
+    bool existe(PerfilMedico m) => atuais
+        .any((a) => a.id == m.id || (a.nome == m.nome && a.cedula == m.cedula));
+    final novos = [
+      for (final m in vindos)
+        if (!existe(m)) m
+    ];
+    if (novos.isEmpty) return;
+    await _guardarLista([...atuais, ...novos]);
+    if (perfilMedico == null || !_meta.containsKey('medicoAtivo')) {
+      final ativo = d['medicoAtivo'] as String?;
+      await definirMedicoAtivo(
+          novos.any((m) => m.id == ativo) ? ativo! : novos.first.id);
+    }
   }
 
   // ---------- ficheiros (fotos, assinaturas) ----------

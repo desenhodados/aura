@@ -292,7 +292,7 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
                     'Dicas: separe os parágrafos com uma linha em branco. '
                     'Uma linha só em MAIÚSCULAS passa a título. '
                     'Pode usar {nome}, {primeiro_nome} e {data}, que são substituídos pelos dados do paciente, '
-                    'e os dados do médico/a (Configurações > Os seus dados): '
+                    'e os dados do médico/a (Configurações > Médicos): '
                     '{nome_medico}, {a_dra} ("a Dra."/"o Dr."), {A_dra}, {a_medica} ("a médica"/"o médico"), '
                     '{A_medica}, {da_medica}, {pela_medica}, {ela} ("ela"/"ele"), {cedula}, {clinica}, '
                     '{telefone_medico} e {email_medico}.',

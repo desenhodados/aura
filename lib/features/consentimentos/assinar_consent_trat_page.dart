@@ -12,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/texto_doc.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
+import '../../data/repositorio.dart';
 
 /// Mostra o consentimento de um tratamento e recolhe a assinatura do paciente.
 class AssinarConsentTratPage extends ConsumerStatefulWidget {
@@ -33,6 +34,12 @@ class _AssinarConsentTratPageState
   );
   late final Future<Modelo?> _modelo;
   bool _aceito = false;
+
+  /// Médico/a que assina este consentimento (null = o médico ativo).
+  String? _medicoId;
+
+  PerfilMedico? _medicoEscolhido(Repositorio repo) =>
+      (_medicoId == null ? null : repo.medico(_medicoId!)) ?? repo.perfilMedico;
   bool _desenhando = false;
   bool _aGuardar = false;
 
@@ -76,7 +83,8 @@ class _AssinarConsentTratPageState
 
     // copia a assinatura da médica para este documento (fica "congelada")
     String? chaveMedica;
-    final atualMedica = repo.chaveAssinaturaMedica;
+    final medico = _medicoEscolhido(repo);
+    final atualMedica = medico?.assinatura;
     if (atualMedica != null) {
       final bytes = await repo.lerBlob(atualMedica);
       if (bytes != null) {
@@ -85,7 +93,6 @@ class _AssinarConsentTratPageState
       }
     }
 
-    final medico = repo.perfilMedico;
     final texto = substituirMarcadores(m.texto, p, agora, medico: medico);
     final dn = p.dataNascimento == null
         ? ''
@@ -126,7 +133,11 @@ class _AssinarConsentTratPageState
   @override
   Widget build(BuildContext context) {
     final p = ref.watch(pacienteProvider(widget.pacienteId)).valueOrNull;
-    final chaveMedica = ref.watch(assinaturaMedicaProvider).valueOrNull;
+    // lista de médicos: se mudar (ex.: assinatura guardada), atualiza
+    final medicos = ref.watch(medicosProvider).valueOrNull ?? const [];
+    ref.watch(perfilMedicoProvider);
+    final medico = _medicoEscolhido(ref.read(repoProvider));
+    final chaveMedica = medico?.assinatura;
 
     return ProtegerSaida(
       // assinatura feita mas ainda não guardada
@@ -147,8 +158,8 @@ class _AssinarConsentTratPageState
               return const Center(child: Text('Modelo não encontrado.'));
             }
             final hoje = DateTime.now();
-            final texto = substituirMarcadores(m.texto, p, hoje,
-                medico: ref.watch(perfilMedicoProvider).valueOrNull);
+            final texto =
+                substituirMarcadores(m.texto, p, hoje, medico: medico);
             final dn = p.dataNascimento == null
                 ? '______________'
                 : DateFormat('dd/MM/yyyy').format(p.dataNascimento!);
@@ -161,6 +172,31 @@ class _AssinarConsentTratPageState
                   _desenhando ? const NeverScrollableScrollPhysics() : null,
               padding: const EdgeInsets.all(16),
               children: [
+                // vários médicos: escolher quem assina (o texto acompanha)
+                if (medicos.length > 1) ...[
+                  DropdownButtonFormField<String>(
+                    initialValue: medico?.id,
+                    decoration: InputDecoration(
+                      labelText: 'Médico/a responsável',
+                      prefixIcon: const Icon(Icons.badge_outlined),
+                      filled: true,
+                      fillColor: context.superficie,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    items: [
+                      for (final x in medicos)
+                        DropdownMenuItem(
+                          value: x.id,
+                          child: Text('${x.nomeComTitulo} · cédula ${x.cedula}',
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged:
+                        _aGuardar ? null : (v) => setState(() => _medicoId = v),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Text(m.tituloDoc,
                     textAlign: TextAlign.center,
                     style: fonteTitulo.copyWith(
@@ -242,7 +278,7 @@ class _AssinarConsentTratPageState
                 const SizedBox(height: 12),
                 Text(
                     'Assinatura do Médico/a'
-                    '${ref.watch(perfilMedicoProvider).valueOrNull == null ? '' : ' · ${ref.watch(perfilMedicoProvider).valueOrNull!.nomeComTitulo}'}',
+                    '${medico == null ? '' : ' · ${medico.nomeComTitulo}'}',
                     style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
