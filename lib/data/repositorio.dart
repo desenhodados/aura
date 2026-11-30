@@ -121,7 +121,7 @@ class Repositorio {
   /// Todos os médicos registados nesta app.
   List<PerfilMedico> get medicos {
     final s = _meta.get('medicos');
-    if (s == null) return const [];
+    if (s == null) return <PerfilMedico>[]; // lista alterável (não const)
     return [
       for (final j in jsonDecode(s) as List)
         PerfilMedico.fromJson(Map<String, dynamic>.from(j as Map)),
