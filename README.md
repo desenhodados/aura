@@ -24,7 +24,14 @@ A chave de encriptação fica no Keychain (iOS) / Keystore (Android).
 **Android** - o `image_picker` não exige configuração extra.
 
 ## Dados do médico/a
-No primeiro arranque a app pede os dados de quem a usa: nome, Médica/Médico, nº da cédula profissional, clínica, telefone e e-mail (os três últimos opcionais). Podem ser alterados em **Configurações > Os seus dados**.
+No primeiro arranque a app pede os dados de quem a usa: nome, Médica/Médico, nº da cédula profissional, clínica, telefone e e-mail (os três últimos opcionais). Podem ser alterados em **Configurações > Médicos**.
+
+### Vários médicos
+A mesma app pode ser usada por vários médicos (Configurações > Médicos, ou "Médicos" no menu lateral):
+- **Adicionar médico**: dados e assinatura, nos mesmos dois passos do primeiro arranque.
+- **Médico ativo**: o que aparece nos documentos novos (recomendações, PDFs, consentimento de imagens).
+- Em cada **consentimento informado** escolhe-se o médico/a responsável; o texto, a assinatura e a legenda acompanham.
+- **Remover médico**: apaga os dados e a assinatura dele; os documentos já assinados não mudam. Se for o último, a app volta a pedir os dados de um médico.
 Estes dados aparecem nos consentimentos, nas recomendações, nas mensagens e no cabeçalho dos PDFs. Nos modelos usam-se marcadores (ex.: `{a_dra} {nome_medico}`, `{cedula}`, `{da_medica}`, `{ela}`); a lista completa está no editor de modelos. Os documentos já assinados guardam o texto tal como foi assinado e não mudam.
 
 ## Consentimento de imagens

@@ -8,7 +8,10 @@ import '../../core/tema.dart';
 
 /// A assinatura do médico/a é guardada uma vez e usada em todos os consentimentos.
 class AssinaturaMedicaPage extends ConsumerStatefulWidget {
-  const AssinaturaMedicaPage({super.key});
+  const AssinaturaMedicaPage({super.key, this.medicoId});
+
+  /// Médico cuja assinatura se edita (null = o médico ativo).
+  final String? medicoId;
   @override
   ConsumerState<AssinaturaMedicaPage> createState() =>
       _AssinaturaMedicaPageState();
@@ -41,7 +44,9 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
     try {
       final png = await _sig.toPngBytes();
       if (png != null) {
-        await ref.read(repoProvider).guardarAssinaturaMedica(png);
+        await ref
+            .read(repoProvider)
+            .guardarAssinaturaMedica(png, medicoId: widget.medicoId);
         _sig.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -60,12 +65,22 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final atual = ref.watch(assinaturaMedicaProvider).valueOrNull;
+    final atual = widget.medicoId == null
+        ? ref.watch(assinaturaMedicaProvider).valueOrNull
+        : ref.watch(assinaturaDeProvider(widget.medicoId!)).valueOrNull;
+    ref.watch(medicosProvider); // atualiza o nome se os dados mudarem
+    final repo = ref.read(repoProvider);
+    final medico = widget.medicoId == null
+        ? repo.perfilMedico
+        : repo.medico(widget.medicoId!);
     return ProtegerSaida(
       alterado: _sig.isNotEmpty && !_aGuardar,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('A sua assinatura',
+          title: Text(
+              widget.medicoId == null
+                  ? 'A sua assinatura'
+                  : 'Assinatura · ${medico?.nomeComTitulo ?? ''}',
               style: fonteTitulo.copyWith(fontSize: 20)),
         ),
         body: ListView(
@@ -92,8 +107,9 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
-                  onPressed: () =>
-                      ref.read(repoProvider).removerAssinaturaMedica(),
+                  onPressed: () => ref
+                      .read(repoProvider)
+                      .removerAssinaturaMedica(medicoId: widget.medicoId),
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Remover'),
                 ),

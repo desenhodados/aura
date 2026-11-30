@@ -462,6 +462,8 @@ class TratamentoRealizado {
 /// em todos os documentos (consentimentos, recomendações, PDFs).
 class PerfilMedico {
   const PerfilMedico({
+    this.id = '',
+    this.assinatura,
     required this.nome,
     required this.feminino,
     required this.cedula,
@@ -469,6 +471,12 @@ class PerfilMedico {
     this.telefone,
     this.email,
   });
+
+  /// Identificador do médico/a na app (vários médicos podem usar a mesma app).
+  final String id;
+
+  /// Chave da imagem da assinatura deste médico/a (null = ainda sem assinatura).
+  final String? assinatura;
 
   /// Nome sem título, ex.: "Clara Jorge".
   final String nome;
@@ -502,7 +510,23 @@ class PerfilMedico {
       ? identificacao
       : '${clinica!.trim()} · $identificacao';
 
+  /// Cópia com outro id e/ou outra assinatura (o resto igual).
+  PerfilMedico com(
+          {String? id, String? assinatura, bool semAssinatura = false}) =>
+      PerfilMedico(
+        id: id ?? this.id,
+        assinatura: semAssinatura ? null : (assinatura ?? this.assinatura),
+        nome: nome,
+        feminino: feminino,
+        cedula: cedula,
+        clinica: clinica,
+        telefone: telefone,
+        email: email,
+      );
+
   Map<String, dynamic> toJson() => {
+        'id': id,
+        'assinatura': assinatura,
         'nome': nome,
         'feminino': feminino,
         'cedula': cedula,
@@ -512,6 +536,8 @@ class PerfilMedico {
       };
 
   factory PerfilMedico.fromJson(Map<String, dynamic> j) => PerfilMedico(
+        id: j['id'] as String? ?? '',
+        assinatura: j['assinatura'] as String?,
         nome: j['nome'] as String? ?? '',
         feminino: j['feminino'] as bool? ?? true,
         cedula: j['cedula'] as String? ?? '',

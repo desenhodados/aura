@@ -28,6 +28,7 @@ import 'features/fotos/comparador_page.dart';
 import 'features/fotos/fotos_page.dart';
 import 'features/home/home_page.dart';
 import 'features/pacientes/paciente_page.dart';
+import 'features/perfil/medicos_page.dart';
 import 'features/perfil/perfil_page.dart';
 import 'features/legal/legal_page.dart';
 import 'features/splash/splash_page.dart';
@@ -109,7 +110,8 @@ final _router = GoRouter(
     ),
     GoRoute(
         path: '/assinatura-medica',
-        builder: (_, __) => const AssinaturaMedicaPage()),
+        builder: (_, s) =>
+            AssinaturaMedicaPage(medicoId: s.uri.queryParameters['medico'])),
     GoRoute(path: '/modelos', builder: (_, __) => const ModelosPage()),
     GoRoute(
       path: '/modelos/editar/:id',
@@ -120,7 +122,13 @@ final _router = GoRouter(
       builder: (_, s) => EditarModeloPage(tipo: s.pathParameters['tipo']),
     ),
     GoRoute(path: '/splash', builder: (_, __) => const SplashPage()),
-    GoRoute(path: '/perfil', builder: (_, __) => const PerfilPage()),
+    GoRoute(
+        path: '/perfil',
+        builder: (_, s) =>
+            PerfilPage(medicoId: s.uri.queryParameters['medico'])),
+    GoRoute(
+        path: '/perfil/novo', builder: (_, __) => const PerfilPage(novo: true)),
+    GoRoute(path: '/medicos', builder: (_, __) => const MedicosPage()),
     GoRoute(
         path: '/privacidade',
         builder: (_, __) => const LegalPage(privacidade: true)),

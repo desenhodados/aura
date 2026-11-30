@@ -51,6 +51,14 @@ final consentimentosTratProvider =
 final assinaturaMedicaProvider = StreamProvider<String?>(
     (ref) => ref.watch(repoProvider).assinaturaMedica());
 
+/// Assinatura de um médico concreto (por id).
+final assinaturaDeProvider = StreamProvider.family<String?, String>(
+    (ref, id) => ref.watch(repoProvider).assinaturaMedica(id));
+
+/// Todos os médicos registados na app.
+final medicosProvider = StreamProvider<List<PerfilMedico>>(
+    (ref) => ref.watch(repoProvider).medicosStream());
+
 /// Modo claro/escuro (guardado no aparelho).
 final temaModoProvider = StateProvider<ThemeMode>((ref) =>
     ref.read(repoProvider).temaGuardado == 'escuro'

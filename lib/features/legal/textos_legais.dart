@@ -21,7 +21,7 @@ Esta política explica que dados pessoais são tratados na aplicação Aura, ond
 
 QUEM É RESPONSÁVEL PELOS DADOS
 
-Dados dos pacientes: o responsável pelo tratamento é o médico/a ou a clínica que usa a Aura (indicado em Configurações > Os seus dados). É quem decide que dados recolhe, para que finalidades e durante quanto tempo os conserva.
+Dados dos pacientes: o responsável pelo tratamento é o médico/a ou a clínica que usa a Aura (indicado em Configurações > Médicos). É quem decide que dados recolhe, para que finalidades e durante quanto tempo os conserva.
 
 O fornecedor da aplicação ($fornecedorApp) não recebe, não vê e não tem acesso a nenhum dado registado na Aura: a aplicação funciona apenas no dispositivo de quem a usa, sem servidores nem contas.
 
