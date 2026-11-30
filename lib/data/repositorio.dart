@@ -121,7 +121,7 @@ class Repositorio {
   /// Todos os médicos registados nesta app.
   List<PerfilMedico> get medicos {
     final s = _meta.get('medicos');
-    if (s == null) return const [];
+    if (s == null) return <PerfilMedico>[]; // lista alterável (não const)
     return [
       for (final j in jsonDecode(s) as List)
         PerfilMedico.fromJson(Map<String, dynamic>.from(j as Map)),
@@ -295,6 +295,20 @@ class Repositorio {
     }
     await _fichas.delete(id);
     await _pacientes.delete(id);
+    // os registos apagados ficavam no ficheiro (cifrados) até à próxima
+    // compactação: compacta já, para não sobrarem restos do paciente
+    for (final b in [
+      _pacientes,
+      _fichas,
+      _consentimentos,
+      _fotos,
+      _consultasOb,
+      _consTrat,
+      _tratamentos,
+    ]) {
+      await b.compact();
+    }
+    await _blobs.compact();
   }
 
   // ---------- tratamentos realizados e próximo tratamento ----------
@@ -583,7 +597,89 @@ class Repositorio {
   }
 
   /// [substituir] = apaga tudo primeiro; senão junta (ids iguais são atualizados).
+  ///
+  /// Seguro: primeiro valida a cópia toda (sem tocar em nada); com
+  /// [substituir], guarda em memória o que existe e, se a importação falhar a
+  /// meio, repõe tudo como estava.
   Future<void> importar(Map<String, dynamic> d,
+      {required bool substituir}) async {
+    validarCopia(d);
+    if (!substituir) {
+      await _gravarCopia(d, substituir: false);
+      return;
+    }
+    final anterior = await exportar();
+    try {
+      await _gravarCopia(d, substituir: true);
+    } catch (e) {
+      try {
+        await _gravarCopia(anterior, substituir: true);
+      } catch (e2) {
+        // ignore: avoid_print
+        print('Aura: falhou também a reposição dos dados anteriores: $e2');
+      }
+      rethrow;
+    }
+  }
+
+  /// Verifica a cópia sem gravar nada. Lança [FormatException] com uma
+  /// mensagem simples se algum registo não estiver em condições.
+  static void validarCopia(Map<String, dynamic> d) {
+    void registos(String chave, void Function(Map<String, dynamic>) ler) {
+      final v = d[chave];
+      if (v == null) return;
+      if (v is! List) throw FormatException('Cópia danificada ($chave).');
+      for (final e in v) {
+        try {
+          final m = Map<String, dynamic>.from(e as Map);
+          ler(m);
+        } catch (_) {
+          throw FormatException('Cópia danificada: um registo de "$chave" '
+              'não pode ser lido. Nada foi alterado.');
+        }
+      }
+    }
+
+    registos('pacientes', (m) {
+      Paciente.fromJson(m);
+      if (m['id'] is! String) throw const FormatException('');
+    });
+    registos('fichas', (m) {
+      Ficha.fromJson(m);
+      if (m['pacienteId'] is! String) throw const FormatException('');
+    });
+    registos('consentimentos', Consentimento.fromJson);
+    registos('fotos', Foto.fromJson);
+    registos('consultasObesidade', ConsultaObesidade.fromJson);
+    registos('modelos', Modelo.fromJson);
+    registos('consentimentosTrat', ConsentimentoTratamento.fromJson);
+    registos('tratamentosRealizados', TratamentoRealizado.fromJson);
+    final blobs = d['blobs'];
+    if (blobs != null) {
+      if (blobs is! Map) throw const FormatException('Cópia danificada.');
+      for (final v in blobs.values) {
+        if (v is! String) {
+          throw const FormatException(
+              'Cópia danificada: uma fotografia ou assinatura não pode ser '
+              'lida. Nada foi alterado.');
+        }
+      }
+    }
+    final medicos = d['medicos'];
+    if (medicos != null) {
+      try {
+        for (final j in jsonDecode(medicos as String) as List) {
+          PerfilMedico.fromJson(Map<String, dynamic>.from(j as Map));
+        }
+      } catch (_) {
+        throw const FormatException(
+            'Cópia danificada: os dados dos médicos não podem ser lidos. '
+            'Nada foi alterado.');
+      }
+    }
+  }
+
+  Future<void> _gravarCopia(Map<String, dynamic> d,
       {required bool substituir}) async {
     if (substituir) {
       await _pacientes.clear();

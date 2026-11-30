@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../core/interacao.dart';
+import '../../core/bloqueio/bloqueio.dart';
+import '../../core/key_store.dart';
 
 class ConfiguracoesPage extends ConsumerWidget {
   const ConfiguracoesPage({super.key});
@@ -94,6 +96,10 @@ class ConfiguracoesPage extends ConsumerWidget {
           ),
 
           // ---------- Dados ----------
+          // ---------- Segurança ----------
+          _seccao('Segurança'),
+          const _BloqueioTile(),
+
           _seccao('Dados'),
           _item(
             icone: Icons.backup_outlined,
@@ -111,6 +117,126 @@ class ConfiguracoesPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ligar/desligar o bloqueio com a autenticação do aparelho.
+class _BloqueioTile extends ConsumerStatefulWidget {
+  const _BloqueioTile();
+  @override
+  ConsumerState<_BloqueioTile> createState() => _BloqueioTileState();
+}
+
+class _BloqueioTileState extends ConsumerState<_BloqueioTile> {
+  bool _ocupado = false;
+
+  void _aviso(String t) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+  Future<void> _ativar() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bloquear a app'),
+        content: const Text(
+          'A Aura vai pedir o Face ID, a impressão digital, o padrão ou o PIN '
+          'deste aparelho sempre que for aberta e depois de '
+          '$minutosAteBloquear minutos fora da app.\n\n'
+          'Na versão web é criada uma chave de acesso "Aura" neste aparelho. '
+          'Se essa chave de acesso for apagada das definições do aparelho, '
+          'a app deixa de abrir e os dados só podem ser recuperados a partir '
+          'de uma cópia de segurança. Recomendamos fazer uma cópia antes.',
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AuraCores.rosa),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Ativar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final chave = KeyStore.emUso;
+    if (chave == null) return;
+    await Bloqueio.ativar(chave);
+    final protege = await Bloqueio.protegeChave();
+    _aviso(protege
+        ? 'Bloqueio ativado. Os dados ficam protegidos pela autenticação do aparelho.'
+        : 'Bloqueio ativado. Neste navegador, a autenticação protege o acesso à app.');
+  }
+
+  Future<void> _desativar() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Desligar o bloqueio?'),
+        content: const Text(
+            'A app deixa de pedir a autenticação do aparelho e qualquer pessoa '
+            'com acesso a este aparelho pode ver os dados dos pacientes.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Desligar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final chave = KeyStore.emUso;
+    if (chave == null) return;
+    await Bloqueio.confirmar(); // só quem se autentica pode desligar
+    await Bloqueio.desativar(chave);
+    _aviso('Bloqueio desligado.');
+  }
+
+  Future<void> _mudar(bool ligar) => umaVez(this, () async {
+        setState(() => _ocupado = true);
+        try {
+          ligar ? await _ativar() : await _desativar();
+        } on BloqueioErro catch (e) {
+          if (mounted) _aviso(e.mensagem);
+        } catch (e, st) {
+          if (mounted) {
+            await avisarErro(context,
+                'Não foi possível alterar o bloqueio. Tente de novo.', e, st);
+          }
+        } finally {
+          ref.invalidate(estadoBloqueioProvider);
+          if (mounted) setState(() => _ocupado = false);
+        }
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = ref.watch(estadoBloqueioProvider).valueOrNull;
+    final disponivel = estado?.disponivel ?? false;
+    final ativo = estado?.ativo ?? false;
+    String sub;
+    if (estado == null) {
+      sub = 'A verificar este aparelho...';
+    } else if (!disponivel) {
+      sub = 'Este aparelho ou navegador não tem impressão digital, rosto, '
+          'padrão ou PIN configurado.';
+    } else if (ativo) {
+      sub = estado.protegeChave
+          ? 'Ativo: pede a autenticação do aparelho e protege a chave dos dados.'
+          : 'Ativo: pede a autenticação do aparelho ao abrir a app.';
+    } else {
+      sub = 'Pedir Face ID, impressão digital, padrão ou PIN do aparelho ao '
+          'abrir a app.';
+    }
+    return SwitchListTile(
+      secondary: const Icon(Icons.fingerprint),
+      title: const Text('Bloquear a app'),
+      subtitle: Text(sub),
+      value: ativo,
+      onChanged: (!disponivel || _ocupado) ? null : _mudar,
     );
   }
 }

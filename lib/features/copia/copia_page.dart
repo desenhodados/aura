@@ -215,11 +215,18 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
           .importar(dados, substituir: modo == 'substituir');
       _fecharOcupado();
       _aviso('Cópia restaurada.');
+    } on FormatException catch (e) {
+      // a cópia não passou na verificação: nada foi alterado
+      _fecharOcupado();
+      _aviso(e.message);
     } catch (e) {
       _fecharOcupado();
       debugPrint('Aura: erro ao restaurar: $e');
-      _aviso('Não foi possível restaurar a cópia por completo. '
-          'Tente restaurar o mesmo ficheiro outra vez.');
+      _aviso(modo == 'substituir'
+          ? 'Não foi possível restaurar a cópia. Os dados que estavam na app '
+              'foram repostos.'
+          : 'Não foi possível restaurar a cópia por completo. '
+              'Tente restaurar o mesmo ficheiro outra vez.');
     }
   }
 

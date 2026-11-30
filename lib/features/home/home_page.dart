@@ -61,6 +61,7 @@ class HomePage extends ConsumerWidget {
           ),
           const _AvisoAniversarios(),
           const _AvisoCopia(),
+          const _AvisoBloqueio(),
           Expanded(
             child: pacientes.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -335,6 +336,46 @@ class _AvisoAniversarios extends ConsumerWidget {
                 )
               : const Icon(Icons.chevron_right),
           onTap: () => context.abrir('/aniversarios'),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sugere ativar o bloqueio (Face ID / impressão digital / padrão / PIN)
+/// enquanto não estiver ativo e o aparelho o suportar.
+class _AvisoBloqueio extends ConsumerWidget {
+  const _AvisoBloqueio();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final e = ref.watch(estadoBloqueioProvider).valueOrNull;
+    final temDados =
+        (ref.watch(pacientesProvider).valueOrNull ?? const []).isNotEmpty;
+    if (e == null || !e.disponivel || e.ativo || !temDados) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Card(
+        color: context.alertaFundo,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: context.alertaCor, width: 1.2),
+        ),
+        child: ListTile(
+          dense: true,
+          leading: Icon(Icons.fingerprint, color: context.alertaCor),
+          title: const Text('Proteja os dados dos pacientes',
+              style: TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: const Text(
+              'Peça Face ID, impressão digital ou PIN ao abrir a app.'),
+          trailing: TextButton(
+            onPressed: () => context.abrir('/configuracoes'),
+            child: const Text('Ativar'),
+          ),
         ),
       ),
     );

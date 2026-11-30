@@ -334,7 +334,7 @@ Future<Uint8List> gerarPdfFicha(
             (rotulo: 'Revogado em', valor: fmtHora.format(consent.revogadoEm!)),
           if ((consent.hashDocumento ?? '').isNotEmpty)
             (
-              rotulo: 'Código de verificação',
+              rotulo: 'Código de integridade',
               valor: consent.hashDocumento!.substring(0, 16)
             ),
         ]),

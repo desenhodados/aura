@@ -1,5 +1,7 @@
-# Cria no GitHub o ficheiro  .github/workflows/web.yml  e cola aqui este conteúdo.
-# A cada alteração, o GitHub compila a Aura e publica-a em https://O_TEU_UTILIZADOR.github.io/NOME_DO_REPOSITORIO/
+# Publica a versão web da Aura no GitHub Pages a cada alteração no main.
+# Endereço: https://<utilizador>.github.io/<repositório>/
+# ou, se existir um ficheiro CNAME na raiz do repositório, o domínio próprio
+# indicado nele (ex.: aura.clinica.pt).
 name: Publicar web app
 
 on:
@@ -20,36 +22,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Ações fixadas pelo código exato (e não só pela etiqueta), para que
+      # uma alteração maliciosa numa ação não entre sozinha na publicação.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
+          flutter-version: 3.50.1 # versão testada; atualizar de propósito
           cache: true
 
-      - name: Criar a pasta web (se o projeto ainda não a tiver)
-        run: |
-          if [ ! -d web ]; then
-            flutter create --platforms=web --project-name aura /tmp/webtmp
-            cp -r /tmp/webtmp/web ./web
-          fi
+      - name: Preparar a pasta web (ícones, pdf.js local, CSP)
+        run: ./tool/preparar_web.sh
 
-      - name: Ícones e nome da app
-        run: |
-          if [ -d web_icones ]; then
-            mkdir -p web/icons
-            cp web_icones/Icon-*.png web/icons/
-            cp web_icones/favicon.png web/favicon.png
-          fi
-          sed -i 's/"name": "[^"]*"/"name": "Aura"/; s/"short_name": "[^"]*"/"short_name": "Aura"/; s/"background_color": "[^"]*"/"background_color": "#FFF8F1"/; s/"theme_color": "[^"]*"/"theme_color": "#FFF8F1"/' web/manifest.json
-          sed -i 's|<title>[^<]*</title>|<title>Aura</title>|' web/index.html
-
-      - run: flutter pub get
+      # Usa exatamente as versões do pubspec.lock (falha se não coincidirem)
+      - run: flutter pub get --enforce-lockfile
 
       - name: Compilar
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+        run: |
+          if [ -f CNAME ]; then
+            BASE="/"   # domínio próprio: a app fica na raiz
+          else
+            BASE="/${{ github.event.repository.name }}/"
+          fi
+          # --no-web-resources-cdn: o motor gráfico vem da própria app,
+          # e não dos servidores da Google
+          flutter build web --release --no-web-resources-cdn --base-href "$BASE"
+          if [ -f CNAME ]; then cp CNAME build/web/CNAME; fi
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: build/web
 
@@ -61,4 +62,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

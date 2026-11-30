@@ -9,9 +9,42 @@ flutter run
 ```
 Não há geração de código (build_runner). Funciona em Android, iOS e web.
 
+## Publicação (versão web)
+A cada alteração no `main`, o GitHub compila e publica a app (`.github/workflows/web.yml`), usando `tool/preparar_web.sh` para preparar a pasta `web/`:
+- versões fixas: Flutter 3.50.1, `pubspec.lock` (com `--enforce-lockfile`) e ações do GitHub pelo código exato;
+- tudo servido pela própria app: motor gráfico (`--no-web-resources-cdn`) e pdf.js (`web_extra/pdfjs/`);
+- política de segurança de conteúdos (CSP) no `index.html`.
+
+Para testar localmente o mesmo que é publicado:
+```
+./tool/preparar_web.sh
+flutter pub get --enforce-lockfile
+flutter build web --release --no-web-resources-cdn
+```
+
+### Endereço
+A app está em **https://desenhodados.github.io/aura/** e fica nesse endereço.
+
+Nota de segurança: em `desenhodados.github.io`, todos os sites publicados pela mesma conta GitHub partilham a mesma "origem" no navegador e podem ler o armazenamento uns dos outros. Por isso:
+- **ligar o bloqueio** (Configurações › Segurança): nos aparelhos com suporte PRF (iOS 18+, Android com Chrome), a chave dos dados deixa de estar no navegador, e o que outro site conseguisse ler fica cifrado e inútil;
+- **não publicar** outros sites no GitHub Pages desta conta, a não ser que sejam de confiança.
+
+(Se um dia se quiser um domínio próprio: basta um ficheiro `CNAME` na raiz do repositório com o endereço, configurado também em *Settings › Pages*; antes, fazer uma cópia de segurança em cada aparelho e restaurá-la no novo endereço, porque os dados do navegador não mudam de endereço.)
+
 ## Dados
 Tudo fica guardado localmente e **encriptado (AES)**: registos, fotografias e assinaturas.
 A chave de encriptação fica no Keychain (iOS) / Keystore (Android).
+
+## Bloqueio da app (Face ID, impressão digital, padrão ou PIN)
+Em **Configurações > Segurança > Bloquear a app**. A app pede a autenticação do aparelho ao abrir e depois de 5 minutos fora dela; em segundo plano o conteúdo fica escondido.
+- **Web**: usa uma chave de acesso (passkey) do aparelho. Com suporte PRF (iOS 18+, Android com Chrome, ...), a chave dos dados fica cifrada por ela e deixa de estar no navegador. Se a chave de acesso "Aura" for apagada das definições do aparelho, os dados só se recuperam com uma cópia de segurança.
+- **Android/iOS** (`local_auth`): a chave dos dados já está no Keystore/Keychain.
+  - Android: `MainActivity` tem de estender `FlutterFragmentActivity` e o `AndroidManifest.xml` precisa de `<uses-permission android:name="android.permission.USE_BIOMETRIC"/>`.
+  - iOS: em `ios/Runner/Info.plist`:
+```xml
+<key>NSFaceIDUsageDescription</key>
+<string>A Aura usa o Face ID para proteger os dados dos pacientes.</string>
+```
 
 ## Permissões (câmara e fotos)
 **iOS** - em `ios/Runner/Info.plist`:
