@@ -7,9 +7,14 @@ import 'package:cryptography/cryptography.dart';
 /// Dados cifrados com AES-256-GCM; a chave vem da palavra-passe (PBKDF2-SHA256).
 class CopiaSeguranca {
   static final List<int> _magic = utf8.encode('AURA1');
-  static const _iteracoes = 120000;
 
-  static Future<SecretKey> _chave(String palavraPasse, List<int> sal, int iter) =>
+  /// Iterações PBKDF2 nas cópias novas (recomendação OWASP para
+  /// PBKDF2-HMAC-SHA256). Cada ficheiro guarda as suas: as cópias antigas
+  /// (120 000) continuam a abrir.
+  static const _iteracoes = 600000;
+
+  static Future<SecretKey> _chave(
+          String palavraPasse, List<int> sal, int iter) =>
       Pbkdf2(macAlgorithm: Hmac.sha256(), iterations: iter, bits: 256)
           .deriveKeyFromPassword(password: palavraPasse, nonce: sal);
 

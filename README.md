@@ -9,6 +9,26 @@ flutter run
 ```
 Não há geração de código (build_runner). Funciona em Android, iOS e web.
 
+## Publicação (versão web)
+A cada alteração no `main`, o GitHub compila e publica a app (`.github/workflows/web.yml`), usando `tool/preparar_web.sh` para preparar a pasta `web/`:
+- versões fixas: Flutter 3.50.1, `pubspec.lock` (com `--enforce-lockfile`) e ações do GitHub pelo código exato;
+- tudo servido pela própria app: motor gráfico (`--no-web-resources-cdn`) e pdf.js (`web_extra/pdfjs/`);
+- política de segurança de conteúdos (CSP) no `index.html`.
+
+Para testar localmente o mesmo que é publicado:
+```
+./tool/preparar_web.sh
+flutter pub get --enforce-lockfile
+flutter build web --release --no-web-resources-cdn
+```
+
+### Domínio próprio (recomendado)
+Em `desenhodados.github.io`, todos os sites da mesma conta partilham a mesma "origem" no navegador e podem ler os dados uns dos outros. Para isolar a Aura:
+1. Escolher um endereço (ex.: `aura.suaclinica.pt`) e, no fornecedor do domínio, criar um registo **CNAME** a apontar para `desenhodados.github.io`.
+2. No GitHub: *Settings › Pages › Custom domain* com esse endereço e ativar **Enforce HTTPS**.
+3. Criar na raiz do repositório um ficheiro `CNAME` só com o endereço (a publicação passa a usar a raiz `/`).
+4. **Antes de mudar**, em cada aparelho: fazer uma **cópia de segurança** no endereço antigo e **restaurá-la** no novo. Os dados do navegador estão ligados ao endereço e não passam sozinhos. No novo endereço é preciso voltar a ligar o bloqueio (a chave de acesso também está ligada ao endereço).
+
 ## Dados
 Tudo fica guardado localmente e **encriptado (AES)**: registos, fotografias e assinaturas.
 A chave de encriptação fica no Keychain (iOS) / Keystore (Android).

@@ -60,7 +60,7 @@ A Aura só envia dados para fora do dispositivo quando o utilizador o pede expre
 
 Nesses casos, os dados passam a ser tratados também pelos serviços escolhidos (por exemplo, WhatsApp ou o fornecedor de e-mail), segundo as respetivas políticas de privacidade. Cabe ao utilizador escolher canais adequados para dados de saúde.
 
-A versão web da Aura é alojada no GitHub Pages (GitHub, Inc.) e carrega componentes técnicos de servidores da Google. Estes serviços podem registar dados técnicos de acesso (como o endereço IP e o tipo de navegador), mas não recebem nenhum dado registado na aplicação.
+A versão web da Aura é alojada no GitHub Pages (GitHub, Inc.), que pode registar dados técnicos de acesso (como o endereço IP e o tipo de navegador), mas não recebe nenhum dado registado na aplicação. Todo o código da aplicação é servido pelo próprio endereço da Aura; só para mostrar letras especiais (por exemplo, emojis) podem ser descarregados tipos de letra de servidores da Google.
 
 Não há transferências de dados de pacientes para fora do Espaço Económico Europeu feitas pela Aura.
 

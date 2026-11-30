@@ -125,7 +125,7 @@ List<pw.Widget> conteudoDocumento({
           ),
           if (codigo != null && codigo.isNotEmpty) ...[
             pw.SizedBox(height: 8),
-            pw.Text('Código de verificação: $codigo',
+            pw.Text('Código de integridade: $codigo',
                 style: const pw.TextStyle(
                     fontSize: 7.5, color: PdfColors.grey600)),
           ],

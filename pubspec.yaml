@@ -20,7 +20,7 @@ dependencies:
   signature: ^5.5.0
   pdf: ^3.11.0
   printing: ^5.13.0
-  intl: any
+  intl: ^0.20.3
   uuid: ^4.4.0
   crypto: ^3.0.3
   cryptography: ^2.7.0

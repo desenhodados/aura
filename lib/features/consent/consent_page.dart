@@ -269,7 +269,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                   child: ImagemBlob(c.caminhoAssinatura, fit: BoxFit.contain),
                 ),
                 const SizedBox(height: 8),
-                Text('Código de verificação: ${(c.hashDocumento ?? '').take12}',
+                Text('Código de integridade: ${(c.hashDocumento ?? '').take12}',
                     style: const TextStyle(
                         fontSize: 12, color: AuraCores.textoSuave)),
               ],

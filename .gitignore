@@ -1,0 +1,5 @@
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+# gerada na publicação por tool/preparar_web.sh
+web/

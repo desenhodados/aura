@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:url_launcher/url_launcher.dart';
 
 /// Número para o WhatsApp: só dígitos, com indicativo (assume Portugal se tiver 9 dígitos).
@@ -33,15 +34,20 @@ Future<bool> abrirWhatsApp(String? telemovel, String texto) async {
     return launchUrl(app, webOnlyWindowName: '_self');
   }
 
-  final uri = Uri.parse(n == null
-      ? 'https://wa.me/?text=$msg'
-      : 'https://wa.me/$n?text=$msg');
+  final uri = Uri.parse(
+      n == null ? 'https://wa.me/?text=$msg' : 'https://wa.me/$n?text=$msg');
   return launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
 /// Abre a aplicação de e-mail com assunto e texto prontos.
 Future<bool> abrirEmail(String? email, String assunto, String corpo) {
-  final para = (email ?? '').trim();
+  // Só um endereço válido: um campo com "?" ou "&" podia acrescentar
+  // destinatários (cc/bcc) ou mudar a mensagem.
+  final candidato = (email ?? '').trim();
+  final para = RegExp(r'^[^@\s?&=#/,;:]+@[^@\s?&=#/,;:]+\.[^@\s?&=#/,;:]+$')
+          .hasMatch(candidato)
+      ? candidato
+      : '';
   final uri = Uri.parse(
       'mailto:$para?subject=${Uri.encodeComponent(assunto)}&body=${Uri.encodeComponent(corpo)}');
   // '_self': na web não abre um separador em branco.
