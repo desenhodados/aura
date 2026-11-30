@@ -22,12 +22,14 @@ flutter pub get --enforce-lockfile
 flutter build web --release --no-web-resources-cdn
 ```
 
-### Domínio próprio (recomendado)
-Em `desenhodados.github.io`, todos os sites da mesma conta partilham a mesma "origem" no navegador e podem ler os dados uns dos outros. Para isolar a Aura:
-1. Escolher um endereço (ex.: `aura.suaclinica.pt`) e, no fornecedor do domínio, criar um registo **CNAME** a apontar para `desenhodados.github.io`.
-2. No GitHub: *Settings › Pages › Custom domain* com esse endereço e ativar **Enforce HTTPS**.
-3. Criar na raiz do repositório um ficheiro `CNAME` só com o endereço (a publicação passa a usar a raiz `/`).
-4. **Antes de mudar**, em cada aparelho: fazer uma **cópia de segurança** no endereço antigo e **restaurá-la** no novo. Os dados do navegador estão ligados ao endereço e não passam sozinhos. No novo endereço é preciso voltar a ligar o bloqueio (a chave de acesso também está ligada ao endereço).
+### Endereço
+A app está em **https://desenhodados.github.io/aura/** e fica nesse endereço.
+
+Nota de segurança: em `desenhodados.github.io`, todos os sites publicados pela mesma conta GitHub partilham a mesma "origem" no navegador e podem ler o armazenamento uns dos outros. Por isso:
+- **ligar o bloqueio** (Configurações › Segurança): nos aparelhos com suporte PRF (iOS 18+, Android com Chrome), a chave dos dados deixa de estar no navegador, e o que outro site conseguisse ler fica cifrado e inútil;
+- **não publicar** outros sites no GitHub Pages desta conta, a não ser que sejam de confiança.
+
+(Se um dia se quiser um domínio próprio: basta um ficheiro `CNAME` na raiz do repositório com o endereço, configurado também em *Settings › Pages*; antes, fazer uma cópia de segurança em cada aparelho e restaurá-la no novo endereço, porque os dados do navegador não mudam de endereço.)
 
 ## Dados
 Tudo fica guardado localmente e **encriptado (AES)**: registos, fotografias e assinaturas.
