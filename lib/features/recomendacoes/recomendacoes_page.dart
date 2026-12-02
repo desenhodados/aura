@@ -10,6 +10,7 @@ import '../../core/texto_doc.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../../core/interacao.dart';
+import '../../core/animacoes.dart';
 
 /// No fim da consulta: escolhe o tratamento, ajusta o texto e envia por
 /// WhatsApp, e-mail ou PDF.
@@ -156,7 +157,7 @@ class _RecomendacoesPageState extends ConsumerState<RecomendacoesPage> {
         ],
       ),
       body: p == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const AuraCarregar()
           : ListView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),

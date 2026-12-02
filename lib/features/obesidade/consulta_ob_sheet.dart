@@ -7,6 +7,7 @@ import '../../core/interacao.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Nova consulta (ou edição): data, peso, altura, IMC automático e notas.
 class ConsultaObSheet extends ConsumerStatefulWidget {
@@ -103,6 +104,7 @@ class _ConsultaObSheetState extends ConsumerState<ConsultaObSheet> {
   Future<void> _guardar() async {
     final p = _pesoKg, a = _alturaCm;
     if (p == null || a == null || _aGuardar) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     final c = ConsultaObesidade(
       id: widget.existente?.id ?? const Uuid().v4(),

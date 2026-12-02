@@ -15,6 +15,7 @@ import '../ficha/editar_seccao_sheet.dart';
 import '../home/nova_ficha_sheet.dart';
 import 'apagar_paciente.dart';
 import '../../core/interacao.dart';
+import '../../core/animacoes.dart';
 
 /// Ficha preenchida (só leitura) + consentimento, fotografias e PDF/impressão.
 class PacientePage extends ConsumerWidget {
@@ -33,7 +34,7 @@ class PacientePage extends ConsumerWidget {
     final consTrat =
         ref.watch(consentimentosTratProvider(id)).valueOrNull ?? [];
     if (p == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: AuraCarregar());
     }
 
     final fmt = DateFormat('dd/MM/yyyy');
@@ -117,7 +118,7 @@ class PacientePage extends ConsumerWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+        children: _emCascata([
           _Cabecalho(p, podeFotografar: consentValido),
           _Contactos(p),
 
@@ -273,7 +274,7 @@ class PacientePage extends ConsumerWidget {
               ),
             ),
           ],
-        ],
+        ]),
       ),
       bottomNavigationBar: ficha == null
           ? null
@@ -342,6 +343,12 @@ class _ConsentimentoPendente extends StatelessWidget {
         ),
       );
 }
+
+/// Cada elemento da página aparece com um pequeno deslizar, em cascata.
+List<Widget> _emCascata(List<Widget> filhos) => [
+      for (var i = 0; i < filhos.length; i++)
+        Entrada(ordem: i, child: filhos[i]),
+    ];
 
 class _CartaoSecao extends StatelessWidget {
   const _CartaoSecao(this.titulo, this.linhas, {this.aoEditar});

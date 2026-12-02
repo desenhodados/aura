@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'tema.dart';
+import 'haptica/haptica.dart';
 
 // ---------------------------------------------------------------------------
 // 1. Toque duplo, ação dupla
@@ -32,6 +33,7 @@ extension NavegacaoSegura on BuildContext {
       return Future<T?>.value();
     }
     _ultimaNavegacao = agora;
+    Haptica.toque();
     return push<T>(rota, extra: extra);
   }
 }
@@ -45,6 +47,7 @@ extension NavegacaoSegura on BuildContext {
 Future<void> avisarErro(BuildContext context, String mensagem, Object erro,
     [StackTrace? pilha]) async {
   debugPrint('Aura: $mensagem\n$erro${pilha == null ? '' : '\n$pilha'}');
+  Haptica.erro();
   if (!context.mounted) return;
   await showDialog<void>(
     context: context,

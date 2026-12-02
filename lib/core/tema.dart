@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'animacoes.dart';
 
 class AuraCores {
   // modo claro
@@ -47,6 +48,7 @@ ThemeData _tema(Brightness brilho) {
       surface: fundo,
     ),
     scaffoldBackgroundColor: fundo,
+    pageTransitionsTheme: transicoesAura,
     appBarTheme: AppBarTheme(
       backgroundColor: fundo,
       surfaceTintColor: Colors.transparent,

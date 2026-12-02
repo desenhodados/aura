@@ -46,6 +46,11 @@ Em **Configurações > Segurança > Bloquear a app**. A app pede a autenticaçã
 <string>A Aura usa o Face ID para proteger os dados dos pacientes.</string>
 ```
 
+## Animações, vibração e Lotties
+- **Animações** (`lib/core/animacoes.dart`): transições entre ecrãs (no iPhone mantém o deslizar do iOS), cartões e listas a aparecer em cascata, passos da ficha e das boas-vindas a deslizar, avisos a abrir/fechar suavemente. Respeitam a opção "Reduzir movimento" do aparelho.
+- **Lotties** (`assets/lottie/`, feitos para a Aura): `carregar.json` (no lugar da roda de carregamento) e `sucesso.json` (ecrãs de sucesso: consentimento guardado/assinado, cópia criada/restaurada, configuração concluída, médico adicionado, assinatura guardada, ficha concluída).
+- **Vibração** (`lib/core/haptica/`): toque leve em seleções e mudanças de ecrã, mais firme ao guardar, dupla no sucesso e forte nos erros. Android (app ou Chrome) e iOS instalado: vibração do sistema; web no iPhone: só iOS 18+ (através do interruptor do Safari). Pode ser desligada em Configurações › Aparência › Vibração.
+
 ## Permissões (câmara e fotos)
 **iOS** - em `ios/Runner/Info.plist`:
 ```xml

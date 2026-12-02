@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../aura_simbolo.dart';
 import '../tema.dart';
 import 'bloqueio.dart';
+import '../haptica/haptica.dart';
 
 /// Ecrã "Aura bloqueada": pede a autenticação do aparelho.
 /// O pedido é feito ao tocar no botão (na web, o navegador exige um toque).
@@ -27,7 +28,9 @@ class _EcraBloqueioState extends State<EcraBloqueio> {
     });
     try {
       await widget.aoDesbloquear();
+      Haptica.sucesso();
     } on BloqueioErro catch (e) {
+      Haptica.erro();
       if (mounted) setState(() => _erro = e.mensagem);
     } catch (e) {
       debugPrint('Aura: erro ao desbloquear: $e');

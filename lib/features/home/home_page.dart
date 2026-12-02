@@ -13,6 +13,8 @@ import '../ficha/ficha_modelo.dart';
 import '../pacientes/apagar_paciente.dart';
 import 'nova_ficha_sheet.dart';
 import '../../core/interacao.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -59,12 +61,17 @@ class HomePage extends ConsumerWidget {
               ),
             ),
           ),
-          const _AvisoAniversarios(),
-          const _AvisoCopia(),
-          const _AvisoBloqueio(),
+          // os avisos abrem e fecham suavemente
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            child: const Column(
+              children: [_AvisoAniversarios(), _AvisoCopia(), _AvisoBloqueio()],
+            ),
+          ),
           Expanded(
             child: pacientes.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const AuraCarregar(),
               error: (e, _) {
                 debugPrint('Aura: erro ao carregar pacientes: $e');
                 return const Center(
@@ -79,13 +86,18 @@ class HomePage extends ConsumerWidget {
                 );
               },
               data: (lista) => lista.isEmpty
-                  ? const _EstadoVazio()
+                  ? const Entrada(child: _EstadoVazio())
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
                       itemCount: lista.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (_, i) => _CartaoPaciente(lista[i],
-                          seccoes: progresso[lista[i].id] ?? 0),
+                      // os pacientes aparecem em cascata
+                      itemBuilder: (_, i) => Entrada(
+                        key: ValueKey(lista[i].id),
+                        ordem: i,
+                        child: _CartaoPaciente(lista[i],
+                            seccoes: progresso[lista[i].id] ?? 0),
+                      ),
                     ),
             ),
           ),
@@ -95,6 +107,7 @@ class HomePage extends ConsumerWidget {
         backgroundColor: AuraCores.rosa,
         foregroundColor: Colors.white,
         onPressed: () async {
+          Haptica.acao();
           final id = await abrirIdentificacao(context);
           if (id != null && context.mounted)
             context.abrir('/paciente/$id/ficha?novo=1');
@@ -199,7 +212,17 @@ class _ProgressoFicha extends StatelessWidget {
   final int n;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        // muda com um pequeno "pop" quando o progresso muda
+        duration: const Duration(milliseconds: 300),
+        transitionBuilder: (filho, anim) => ScaleTransition(
+          scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+          child: FadeTransition(opacity: anim, child: filho),
+        ),
+        child: KeyedSubtree(key: ValueKey(n), child: _conteudo(context)),
+      );
+
+  Widget _conteudo(BuildContext context) {
     final total = secoes.length;
     if (n >= total) {
       return const Tooltip(

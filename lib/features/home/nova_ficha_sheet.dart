@@ -7,6 +7,7 @@ import '../../core/interacao.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Formata o nº do Cartão de Cidadão como "11111111 1 ZX1":
 /// dígitos do documento, dígito de controlo, e 2 letras + 1 dígito.
@@ -114,6 +115,7 @@ class _NovaFichaSheetState extends ConsumerState<NovaFichaSheet> {
 
   Future<void> _guardar() async {
     if (_aGuardar || !_form.currentState!.validate()) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       await _gravar();

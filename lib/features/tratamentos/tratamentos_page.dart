@@ -12,6 +12,8 @@ import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../ficha/ficha_modelo.dart' show tratamentosDe;
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Próximo tratamento + tratamentos realizados (data, material, lote, técnica, resultado).
 class TratamentosPage extends ConsumerWidget {
@@ -114,7 +116,7 @@ class TratamentosPage extends ConsumerWidget {
         title: Text('Tratamentos', style: fonteTitulo.copyWith(fontSize: 20)),
       ),
       body: p == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const AuraCarregar()
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
@@ -455,6 +457,7 @@ class _TratamentoSheetState extends ConsumerState<_TratamentoSheet> {
       return;
     }
     if (_aGuardar) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       await _gravar();

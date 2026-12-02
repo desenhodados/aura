@@ -567,6 +567,12 @@ class Repositorio {
 
   String? get temaGuardado => _meta.get('tema');
 
+  /// Vibração ao tocar (ligada por omissão).
+  bool get hapticaAtiva => _meta.get('haptica') != '0';
+
+  Future<void> guardarHaptica(bool ativa) =>
+      _meta.put('haptica', ativa ? '1' : '0');
+
   Future<void> guardarTema(String valor) => _meta.put('tema', valor);
 
   Future<void> registarCopia() =>

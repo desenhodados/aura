@@ -13,6 +13,8 @@ import '../../core/texto_doc.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../../data/repositorio.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Mostra o consentimento de um tratamento e recolhe a assinatura do paciente.
 class AssinarConsentTratPage extends ConsumerStatefulWidget {
@@ -58,6 +60,7 @@ class _AssinarConsentTratPageState
 
   Future<void> _guardar(Modelo m, Paciente p) async {
     if (_aGuardar) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       await _gravar(m, p);
@@ -124,9 +127,9 @@ class _AssinarConsentTratPageState
     ));
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Consentimento assinado e guardado')));
-      context.pushReplacement('/consentimento-trat/$id/pdf');
+      await mostrarSucesso(context, 'Consentimento assinado',
+          subtitulo: 'Guardado na ficha do paciente.');
+      if (mounted) context.pushReplacement('/consentimento-trat/$id/pdf');
     }
   }
 
@@ -152,7 +155,7 @@ class _AssinarConsentTratPageState
           builder: (context, snap) {
             final m = snap.data;
             if (snap.connectionState != ConnectionState.done || p == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const AuraCarregar();
             }
             if (m == null) {
               return const Center(child: Text('Modelo não encontrado.'));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/animacoes.dart';
 import '../../core/interacao.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
@@ -83,17 +84,21 @@ class MedicosPage extends ConsumerWidget {
             style: TextStyle(color: suave, height: 1.35),
           ),
           const SizedBox(height: 16),
-          for (final m in lista)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _CartaoMedico(
-                medico: m,
-                ativo: m.id == ativo?.id,
-                aoEditar: () => context.abrir('/perfil?medico=${m.id}'),
-                aoAssinatura: () =>
-                    context.abrir('/assinatura-medica?medico=${m.id}'),
-                aoTornarAtivo: () => _tornarAtivo(context, ref, m),
-                aoRemover: () => _remover(context, ref, m, lista.length == 1),
+          for (final (i, m) in lista.indexed)
+            Entrada(
+              key: ValueKey(m.id),
+              ordem: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _CartaoMedico(
+                  medico: m,
+                  ativo: m.id == ativo?.id,
+                  aoEditar: () => context.abrir('/perfil?medico=${m.id}'),
+                  aoAssinatura: () =>
+                      context.abrir('/assinatura-medica?medico=${m.id}'),
+                  aoTornarAtivo: () => _tornarAtivo(context, ref, m),
+                  aoRemover: () => _remover(context, ref, m, lista.length == 1),
+                ),
               ),
             ),
         ],

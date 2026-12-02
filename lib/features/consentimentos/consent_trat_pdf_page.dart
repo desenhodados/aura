@@ -6,6 +6,7 @@ import '../../core/pdf_partilhavel.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
+import '../../core/animacoes.dart';
 
 /// PDF de um consentimento já assinado: ver, imprimir e partilhar.
 class ConsentTratPdfPage extends ConsumerStatefulWidget {
@@ -44,7 +45,7 @@ class _ConsentTratPdfPageState extends ConsumerState<ConsentTratPdfPage> {
         builder: (context, snap) {
           final c = snap.data;
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const AuraCarregar();
           }
           if (c == null) {
             return const Center(child: Text('Consentimento não encontrado.'));

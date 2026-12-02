@@ -34,6 +34,8 @@ import 'features/perfil/medicos_page.dart';
 import 'features/perfil/perfil_page.dart';
 import 'features/legal/legal_page.dart';
 import 'features/splash/splash_page.dart';
+import 'core/haptica/haptica.dart';
+import 'core/animacoes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -85,6 +87,7 @@ class _AuraArranqueState extends State<AuraArranque> {
   Future<void> _abrir(List<int> chave) async {
     final repo = await Repositorio.abrir(chave);
     KeyStore.emUso = chave;
+    Haptica.ativa = repo.hapticaAtiva;
     if (mounted) setState(() => _repo = repo);
   }
 
@@ -107,7 +110,7 @@ class _AuraArranqueState extends State<AuraArranque> {
       home: _bloqueado
           ? EcraBloqueio(
               aoDesbloquear: () async => _abrir(await Bloqueio.desbloquear()))
-          : const Scaffold(body: Center(child: CircularProgressIndicator())),
+          : const Scaffold(body: AuraCarregar()),
     );
   }
 }

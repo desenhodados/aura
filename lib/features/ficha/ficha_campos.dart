@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/tema.dart';
 import 'ficha_modelo.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Constrói o campo de formulário de um [Campo] da ficha (texto, sim/não,
 /// escolha ou multi-escolha). Partilhado pelo formulário por passos e pelo
@@ -63,6 +64,7 @@ Widget construirCampo(
               ],
               selected: atual is String ? {atual} : <String>{},
               onSelectionChanged: (s) {
+                Haptica.toque();
                 setState(() {
                   if (s.isEmpty) {
                     dados.remove(c.chave);
@@ -102,6 +104,7 @@ Widget construirCampo(
                         ? const Icon(Icons.check_circle, color: AuraCores.rosa)
                         : null,
                     onTap: () {
+                      Haptica.toque();
                       setState(() {
                         if (sel) {
                           dados.remove(c.chave);
@@ -122,6 +125,7 @@ Widget construirCampo(
                           label: Text(o),
                           selected: dados[c.chave] == o,
                           onSelected: (on) {
+                            Haptica.toque();
                             setState(() {
                               if (on) {
                                 dados[c.chave] = o;
@@ -157,6 +161,7 @@ Widget construirCampo(
                         label: Text(o),
                         selected: atual.contains(o),
                         onSelected: (on) {
+                          Haptica.toque();
                           if (on) {
                             atual.add(o);
                           } else {
