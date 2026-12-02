@@ -6,6 +6,8 @@ import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../../core/interacao.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Modelos de documentos: consentimentos informados e recomendações pós-tratamento.
 /// Podes editar o texto, apagar e criar novos.
@@ -179,6 +181,7 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
     final tituloDoc = _tituloDoc.text.trim().isEmpty
         ? titulo.toUpperCase()
         : _tituloDoc.text.trim();
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       await ref.read(repoProvider).guardarModelo(Modelo(
@@ -251,7 +254,7 @@ class _EditarModeloPageState extends ConsumerState<EditarModeloPage> {
           ],
         ),
         body: !_carregado
-            ? const Center(child: CircularProgressIndicator())
+            ? const AuraCarregar()
             : ListView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,

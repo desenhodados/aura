@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'tema.dart';
 import 'interacao.dart';
+import 'animacoes.dart';
 
 /// Pré-visualização de um PDF + botão "Partilhar" (WhatsApp, e-mail...) + imprimir.
 class PdfPartilhavel extends StatelessWidget {
@@ -81,7 +82,7 @@ class PdfPartilhavel extends StatelessWidget {
               canChangeOrientation: false,
               canChangePageFormat: false,
               canDebug: false,
-              loadingWidget: const CircularProgressIndicator(),
+              loadingWidget: const AuraCarregar(texto: 'A preparar o PDF...'),
             ),
           ),
         ],

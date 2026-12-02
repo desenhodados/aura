@@ -8,6 +8,7 @@ import '../../core/guardar_ficheiro.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/copia_seguranca.dart';
+import '../../core/animacoes.dart';
 
 /// Backup (guardar numa pasta à escolha) e Restore (repor a partir de uma cópia).
 /// [modo]: 'backup', 'restore' ou nulo (mostra os dois).
@@ -45,12 +46,9 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
       builder: (_) => PopScope(
         canPop: false,
         child: AlertDialog(
-          content: Row(
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(width: 20),
-              Expanded(child: Text(msg)),
-            ],
+          content: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: AuraCarregar(tamanho: 88, texto: msg),
           ),
         ),
       ),
@@ -105,9 +103,12 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
         await repo.registarCopia();
         _pw1.clear();
         _pw2.clear();
-        _aviso(partilhar
-            ? 'Cópia criada. Confirme que o ficheiro ficou guardado.'
-            : 'Backup guardado.');
+        if (mounted) {
+          await mostrarSucesso(context, 'Cópia criada',
+              subtitulo: partilhar
+                  ? 'Confirme que o ficheiro ficou guardado.'
+                  : 'Guardada na pasta escolhida.');
+        }
       } else {
         _aviso('Backup cancelado.');
       }
@@ -214,7 +215,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
           .read(repoProvider)
           .importar(dados, substituir: modo == 'substituir');
       _fecharOcupado();
-      _aviso('Cópia restaurada.');
+      if (mounted) await mostrarSucesso(context, 'Cópia restaurada');
     } on FormatException catch (e) {
       // a cópia não passou na verificação: nada foi alterado
       _fecharOcupado();

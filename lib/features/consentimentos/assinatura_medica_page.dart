@@ -5,6 +5,8 @@ import '../../core/imagem_blob.dart';
 import '../../core/interacao.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// A assinatura do médico/a é guardada uma vez e usada em todos os consentimentos.
 class AssinaturaMedicaPage extends ConsumerStatefulWidget {
@@ -40,6 +42,7 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
 
   Future<void> _guardar() async {
     if (_aGuardar) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       final png = await _sig.toPngBytes();
@@ -49,8 +52,8 @@ class _AssinaturaMedicaPageState extends ConsumerState<AssinaturaMedicaPage> {
             .guardarAssinaturaMedica(png, medicoId: widget.medicoId);
         _sig.clear();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Assinatura guardada')));
+          await mostrarSucesso(context, 'Assinatura guardada',
+              subtitulo: 'Vai aparecer nos consentimentos assinados.');
         }
       }
     } catch (e, st) {

@@ -9,6 +9,8 @@ import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import '../legal/legal_page.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Dados de um médico/a.
 ///
@@ -128,6 +130,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   void _continuar() {
     if (!_validarDados()) return;
     FocusScope.of(context).unfocus();
+    Haptica.acao();
     _irParaPasso(1);
   }
 
@@ -135,6 +138,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
   Future<void> _guardar({bool comAssinatura = false}) async {
     if (_aGuardar) return;
     if (!_assistente && !_validarDados()) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     final String id;
     try {
@@ -153,13 +157,18 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     }
     if (!mounted) return;
     if (widget.inicio) {
-      context.go('/');
+      await mostrarSucesso(context, 'Tudo pronto!',
+          subtitulo: 'Bem-vindo(a), ${_perfil!.nomeComTitulo}.');
+      if (mounted) context.go('/');
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(widget.novo
-            ? '${_perfil!.nomeComTitulo} adicionado(a)'
-            : 'Dados guardados')));
+    if (widget.novo) {
+      await mostrarSucesso(context, '${_perfil!.nomeComTitulo} adicionado(a)');
+      if (!mounted) return;
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Dados guardados')));
+    }
     // aberto a partir da lista de médicos: volta lá; se não houver ecrã
     // anterior (ex.: endereço aberto diretamente), vai para a lista
     if (context.canPop()) {
@@ -238,7 +247,9 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
               height: 4,
               decoration: BoxDecoration(
                 color: ativa || feita ? AuraCores.rosa : context.destaque,
@@ -319,8 +330,10 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
               ButtonSegment(value: false, label: Text('Médico · Dr.')),
             ],
             selected: _feminino == null ? <bool>{} : {_feminino!},
-            onSelectionChanged: (s) =>
-                setState(() => _feminino = s.isEmpty ? null : s.first),
+            onSelectionChanged: (s) {
+              Haptica.toque();
+              setState(() => _feminino = s.isEmpty ? null : s.first);
+            },
           ),
           // Sempre presente (vazio sem erro): se aparecesse e desaparecesse,
           // os campos abaixo eram recriados e perdiam os avisos e o cursor.
@@ -629,7 +642,14 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
             ),
             const SizedBox(height: 16),
           ],
-          if (assinatura) ..._camposAssinatura() else ..._camposDados(),
+          TrocaAnimada(
+            chave: assinatura,
+            paraTras: !assinatura,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: assinatura ? _camposAssinatura() : _camposDados(),
+            ),
+          ),
         ],
       ),
     );

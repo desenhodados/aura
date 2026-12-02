@@ -11,6 +11,8 @@ import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
 import 'consent_texto.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 class ConsentPage extends ConsumerStatefulWidget {
   const ConsentPage({super.key, required this.id});
@@ -47,6 +49,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
 
   Future<void> _guardar() async {
     if (_aGuardar) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       await _gravar();
@@ -91,8 +94,10 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
     _sig.clear(); // já guardada: sair da página não deve perguntar nada
     if (mounted) {
       setState(() => _aGuardar = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Consentimento guardado')));
+      await mostrarSucesso(context, 'Consentimento guardado',
+          subtitulo: _registo
+              ? 'Já pode fotografar este paciente.'
+              : 'O consentimento ficou registado.');
     }
   }
 

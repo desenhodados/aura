@@ -11,6 +11,8 @@ import '../../data/models.dart';
 import '../../data/repositorio.dart';
 import 'ficha_campos.dart';
 import 'ficha_modelo.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Ficha em passos, com gravação automática.
 class FichaFormPage extends ConsumerStatefulWidget {
@@ -26,6 +28,7 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
   final Map<String, dynamic> _dados = {};
   final List<Map<String, String>> _trat = [];
   int _passo = 0;
+  bool _paraTras = false; // sentido da animação entre passos
   bool _carregado = false;
   bool _alterado = false;
   Timer? _debounce;
@@ -40,7 +43,11 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
     }
     _ultimoPasso = agora;
     FocusScope.of(context).unfocus();
-    setState(() => _passo = passo);
+    Haptica.toque();
+    setState(() {
+      _paraTras = passo < _passo;
+      _passo = passo;
+    });
   }
 
   int get _total => secoes.length + 1; // +1 = tratamentos propostos
@@ -112,6 +119,8 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
         }
         if (!mounted) return;
         if (widget.novo) {
+          await mostrarSucesso(context, 'Ficha concluída');
+          if (!mounted) return;
           context.pushReplacement('/paciente/${widget.pacienteId}');
         } else {
           context.pop();
@@ -127,32 +136,42 @@ class _FichaFormPageState extends ConsumerState<FichaFormPage> {
             style: fonteTitulo.copyWith(fontSize: 20)),
       ),
       body: !_carregado
-          ? const Center(child: CircularProgressIndicator())
+          ? const AuraCarregar()
           : Column(
               children: [
-                LinearProgressIndicator(
-                  value: (_passo + 1) / _total,
-                  color: AuraCores.rosa,
-                  backgroundColor: context.destaque,
+                // a barra enche suavemente ao mudar de passo
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: (_passo + 1) / _total),
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => LinearProgressIndicator(
+                    value: v,
+                    color: AuraCores.rosa,
+                    backgroundColor: context.destaque,
+                  ),
                 ),
                 Expanded(
-                  child: ListView(
-                    key: ValueKey(_passo),
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    children: _passo < secoes.length
-                        ? [
-                            Text('Passo ${_passo + 1} de $_total',
-                                style: const TextStyle(
-                                    color: AuraCores.textoSuave)),
-                            const SizedBox(height: 4),
-                            Text(secoes[_passo].titulo,
-                                style: fonteTitulo.copyWith(fontSize: 24)),
-                            const SizedBox(height: 16),
-                            ...secoes[_passo].campos.map(_campo),
-                          ]
-                        : _passoTratamentos(),
+                  child: TrocaAnimada(
+                    chave: _passo,
+                    paraTras: _paraTras,
+                    child: ListView(
+                      key: ValueKey(_passo),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      children: _passo < secoes.length
+                          ? [
+                              Text('Passo ${_passo + 1} de $_total',
+                                  style: const TextStyle(
+                                      color: AuraCores.textoSuave)),
+                              const SizedBox(height: 4),
+                              Text(secoes[_passo].titulo,
+                                  style: fonteTitulo.copyWith(fontSize: 24)),
+                              const SizedBox(height: 16),
+                              ...secoes[_passo].campos.map(_campo),
+                            ]
+                          : _passoTratamentos(),
+                    ),
                   ),
                 ),
                 SafeArea(

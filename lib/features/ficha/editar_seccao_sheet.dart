@@ -7,6 +7,8 @@ import '../../core/tema.dart';
 import '../../data/models.dart';
 import 'ficha_campos.dart';
 import 'ficha_modelo.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 /// Edita só uma secção da ficha (sem passar pelo formulário todo).
 Future<void> abrirEditorSeccao(
@@ -89,6 +91,7 @@ class _EditorSeccaoState extends ConsumerState<_EditorSeccao> {
 
   Future<void> _guardar() async {
     if (_aGuardar) return;
+    Haptica.acao();
     setState(() => _aGuardar = true);
     try {
       await _gravar();
@@ -139,7 +142,7 @@ class _EditorSeccaoState extends ConsumerState<_EditorSeccao> {
               ),
               Expanded(
                 child: !_carregado
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const AuraCarregar()
                     : ListView(
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,

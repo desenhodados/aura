@@ -9,6 +9,8 @@ import '../../core/interacao.dart';
 import '../../core/providers.dart';
 import '../../core/tema.dart';
 import '../../data/models.dart';
+import '../../core/animacoes.dart';
+import '../../core/haptica/haptica.dart';
 
 enum _Ferramenta { caneta, marcador, linha }
 
@@ -190,6 +192,8 @@ class _EditarFotoPageState extends ConsumerState<EditarFotoPage> {
     );
     if (modo == null || !mounted) return;
 
+    Haptica.acao();
+
     setState(() => _aGuardar = true);
     try {
       final bytes = await _exportar();
@@ -258,7 +262,7 @@ class _EditarFotoPageState extends ConsumerState<EditarFotoPage> {
           ],
         ),
         body: img == null || _bytes == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const AuraCarregar()
             : Column(
                 children: [
                   Expanded(

@@ -6,6 +6,7 @@ import '../../core/tema.dart';
 import '../../core/interacao.dart';
 import '../../core/bloqueio/bloqueio.dart';
 import '../../core/key_store.dart';
+import '../../core/haptica/haptica.dart';
 
 class ConfiguracoesPage extends ConsumerWidget {
   const ConfiguracoesPage({super.key});
@@ -73,8 +74,10 @@ class ConfiguracoesPage extends ConsumerWidget {
               final novo = v ? ThemeMode.dark : ThemeMode.light;
               ref.read(temaModoProvider.notifier).state = novo;
               ref.read(repoProvider).guardarTema(v ? 'escuro' : 'claro');
+              Haptica.toque();
             },
           ),
+          const _HapticaTile(),
 
           // ---------- Documentos (APENAS UMA VEZ) ----------
           _seccao('Documentos'),
@@ -196,6 +199,7 @@ class _BloqueioTileState extends ConsumerState<_BloqueioTile> {
   }
 
   Future<void> _mudar(bool ligar) => umaVez(this, () async {
+        Haptica.toque();
         setState(() => _ocupado = true);
         try {
           ligar ? await _ativar() : await _desativar();
@@ -239,4 +243,28 @@ class _BloqueioTileState extends ConsumerState<_BloqueioTile> {
       onChanged: (!disponivel || _ocupado) ? null : _mudar,
     );
   }
+}
+
+/// Ligar/desligar a vibração ao tocar.
+class _HapticaTile extends ConsumerStatefulWidget {
+  const _HapticaTile();
+  @override
+  ConsumerState<_HapticaTile> createState() => _HapticaTileState();
+}
+
+class _HapticaTileState extends ConsumerState<_HapticaTile> {
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+        secondary: const Icon(Icons.vibration),
+        title: const Text('Vibração'),
+        subtitle: Text(Haptica.ativa
+            ? 'Pequenas vibrações ao tocar e nos momentos importantes'
+            : 'Desligada'),
+        value: Haptica.ativa,
+        onChanged: (v) async {
+          setState(() => Haptica.ativa = v);
+          Haptica.acao(); // ao ligar, sente-se logo como é
+          await ref.read(repoProvider).guardarHaptica(v);
+        },
+      );
 }

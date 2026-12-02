@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../fotos/fotos_page.dart' show legendaFoto;
 import 'ficha_modelo.dart';
 import 'ficha_pdf.dart';
+import '../../core/animacoes.dart';
 
 /// Pré-visualização do PDF: imprimir, guardar e partilhar (WhatsApp, e-mail, etc.).
 class FichaPdfPage extends ConsumerStatefulWidget {
@@ -143,7 +144,7 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
         title: Text('PDF da ficha', style: fonteTitulo.copyWith(fontSize: 20)),
       ),
       body: p == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const AuraCarregar()
           : Column(
               children: [
                 if (podeFotos)
@@ -201,7 +202,8 @@ class _FichaPdfPageState extends ConsumerState<FichaPdfPage> {
                     canChangeOrientation: false,
                     canChangePageFormat: false,
                     canDebug: false,
-                    loadingWidget: const CircularProgressIndicator(),
+                    loadingWidget:
+                        const AuraCarregar(texto: 'A preparar o PDF...'),
                   ),
                 ),
               ],
