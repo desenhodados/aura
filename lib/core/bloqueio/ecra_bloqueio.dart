@@ -5,7 +5,11 @@ import 'bloqueio.dart';
 import '../haptica/haptica.dart';
 
 /// Ecrã "Aura bloqueada": pede a autenticação do aparelho.
-/// O pedido é feito ao tocar no botão (na web, o navegador exige um toque).
+///
+/// O pedido aparece sozinho ao mostrar o ecrã (e quando a app volta a ficar
+/// à frente). Se o navegador o recusar sem um toque (o Safari às vezes
+/// exige-o) ou a pessoa o cancelar, fica o botão "Desbloquear", sem mensagem
+/// de erro.
 class EcraBloqueio extends StatefulWidget {
   const EcraBloqueio({super.key, required this.aoDesbloquear});
 
@@ -16,11 +20,40 @@ class EcraBloqueio extends StatefulWidget {
   State<EcraBloqueio> createState() => _EcraBloqueioState();
 }
 
-class _EcraBloqueioState extends State<EcraBloqueio> {
+class _EcraBloqueioState extends State<EcraBloqueio>
+    with WidgetsBindingObserver {
   bool _ocupado = false;
   String? _erro;
 
-  Future<void> _desbloquear() async {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // pede logo a autenticação, depois de o ecrã aparecer
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) _desbloquear(automatico: true);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    // a app voltou a ficar à frente com o ecrã de bloqueio: pede outra vez
+    if (estado == AppLifecycleState.resumed && mounted && !_ocupado) {
+      _desbloquear(automatico: true);
+    }
+  }
+
+  /// [automatico]: pedido feito sem toque; se falhar, não mostra erro
+  /// (fica o botão "Desbloquear").
+  Future<void> _desbloquear({bool automatico = false}) async {
     if (_ocupado) return;
     setState(() {
       _ocupado = true;
@@ -30,10 +63,12 @@ class _EcraBloqueioState extends State<EcraBloqueio> {
       await widget.aoDesbloquear();
       Haptica.sucesso();
     } on BloqueioErro catch (e) {
+      if (automatico) return; // fica o botão, sem alarme
       Haptica.erro();
       if (mounted) setState(() => _erro = e.mensagem);
     } catch (e) {
       debugPrint('Aura: erro ao desbloquear: $e');
+      if (automatico) return;
       if (mounted) {
         setState(() => _erro = 'Não foi possível abrir a app. Tente de novo.');
       }

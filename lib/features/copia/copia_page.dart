@@ -267,7 +267,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
                     const SizedBox(height: 8),
                     Text(
                       'Cria um ficheiro .aura com todas as fichas, consentimentos, assinaturas e fotografias, protegido por palavra-passe. '
-                      '${kIsWeb ? 'No browser, o ficheiro vai para a pasta de transferências (ou o navegador pergunta onde guardar).' : 'Escolhes a pasta onde o queres guardar.'}',
+                      '${kIsWeb ? 'No browser, o ficheiro vai para a pasta de transferências (ou o navegador pergunta onde guardar).' : 'Escolhe a pasta onde o quer guardar.'}',
                     ),
                     const SizedBox(height: 12),
                     TextField(
