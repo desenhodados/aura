@@ -126,7 +126,7 @@ class TratamentosPage extends ConsumerWidget {
                 if (propostos.isEmpty)
                   const Padding(
                     padding: EdgeInsets.only(bottom: 8),
-                    child: Text('Ainda não escreveste o próximo tratamento.',
+                    child: Text('Ainda não escreveu o próximo tratamento.',
                         style: TextStyle(color: AuraCores.textoSuave)),
                   ),
                 for (var i = 0; i < propostos.length; i++)

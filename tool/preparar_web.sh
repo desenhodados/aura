@@ -28,7 +28,9 @@ cp -r web_extra/. web/
 #    - 'wasm-unsafe-eval': o motor gráfico do Flutter (CanvasKit) é WebAssembly.
 #    - 'unsafe-eval': o pacote "printing" usa eval() para carregar o pdf.js.
 #    - fonts.gstatic.com: só para letras especiais (ex.: emojis), se precisar.
-CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+#    - connect-src blob:: a app lê as fotografias escolhidas (câmara/galeria)
+#      a partir de um endereço blob: criado pelo próprio navegador.
+CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' blob: https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
 if ! grep -q 'Content-Security-Policy' web/index.html; then
   sed -i "s|<head>|<head>\n  <meta http-equiv=\"Content-Security-Policy\" content=\"$CSP\">|" web/index.html
 fi
