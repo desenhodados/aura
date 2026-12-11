@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'core/armazenamento/armazenamento.dart';
 import 'core/bloqueio/bloqueio.dart';
 import 'core/bloqueio/ecra_bloqueio.dart';
 import 'core/key_store.dart';
@@ -88,6 +89,8 @@ class _AuraArranqueState extends State<AuraArranque> {
     final repo = await Repositorio.abrir(chave);
     KeyStore.emUso = chave;
     Haptica.ativa = repo.hapticaAtiva;
+    // pede ao navegador para não apagar os dados sozinho (só na web)
+    pedirArmazenamentoPersistente();
     if (mounted) setState(() => _repo = repo);
   }
 
