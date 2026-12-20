@@ -183,12 +183,14 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
 
     final nPac = ((dados['pacientes'] as List?) ?? const []).length;
     final nFotos = ((dados['fotos'] as List?) ?? const []).length;
+    final nPapeis = ((dados['documentosPapel'] as List?) ?? const []).length;
     final modo = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Restaurar cópia'),
         content: Text(
-            'A cópia tem $nPac paciente(s) e $nFotos fotografia(s).\n\n'
+            'A cópia tem ${nPapeis > 0 ? '$nPac paciente(s), $nFotos fotografia(s) '
+                'e $nPapeis documento(s) em papel' : '$nPac paciente(s) e $nFotos fotografia(s)'}.\n\n'
             '• Juntar: mantém o que já tem e acrescenta/atualiza a partir da cópia.\n'
             '• Substituir tudo: apaga o que está agora na app e repõe a cópia.'),
         actions: [
@@ -266,7 +268,7 @@ class _CopiaPageState extends ConsumerState<CopiaPage> {
                         style: fonteTitulo.copyWith(fontSize: 20)),
                     const SizedBox(height: 8),
                     Text(
-                      'Cria um ficheiro .aura com todas as fichas, consentimentos, assinaturas e fotografias, protegido por palavra-passe. '
+                      'Cria um ficheiro .aura com todas as fichas, consentimentos, assinaturas, fotografias e documentos digitalizados, protegido por palavra-passe. '
                       '${kIsWeb ? 'No browser, o ficheiro vai para a pasta de transferências (ou o navegador pergunta onde guardar).' : 'Escolhe a pasta onde o quer guardar.'}',
                     ),
                     const SizedBox(height: 12),

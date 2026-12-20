@@ -65,6 +65,7 @@ class _FotosPageState extends ConsumerState<FotosPage>
                 ListTile(
                   leading: const Icon(Icons.photo_library_outlined),
                   title: const Text('Escolher da galeria'),
+                  subtitle: const Text('Pode escolher várias de uma vez'),
                   onTap: () => Navigator.pop(ctx, ImageSource.gallery),
                 ),
               ],
@@ -74,10 +75,21 @@ class _FotosPageState extends ConsumerState<FotosPage>
         if (fonte == null) return;
 
         // 1600 px de lado maior mantém boa qualidade e ficheiros leves (PDF também).
-        final x = await ImagePicker()
-            .pickImage(source: fonte, maxWidth: 1600, imageQuality: 85);
-        if (x == null || !mounted) return;
-        final bytes = await x.readAsBytes();
+        // Da galeria pode escolher várias de uma vez (fotografias antigas).
+        final picker = ImagePicker();
+        final xs = fonte == ImageSource.gallery
+            ? await picker.pickMultiImage(maxWidth: 1600, imageQuality: 85)
+            : [
+                if (await picker.pickImage(
+                        source: fonte, maxWidth: 1600, imageQuality: 85)
+                    case final x?)
+                  x
+              ];
+        if (xs.isEmpty || !mounted) return;
+        final lista = <Uint8List>[];
+        for (final x in xs) {
+          lista.add(await x.readAsBytes());
+        }
         if (!mounted) return;
 
         final meta = await showModalBottomSheet<_Meta>(
@@ -85,23 +97,29 @@ class _FotosPageState extends ConsumerState<FotosPage>
           isScrollControlled: true,
           showDragHandle: true,
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          builder: (_) => _MetaSheet(bytes: bytes, momentoInicial: momento),
+          builder: (_) => _MetaSheet(
+            imagens: lista,
+            momentoInicial: momento,
+            daGaleria: fonte == ImageSource.gallery,
+          ),
         );
         if (meta == null) return;
 
         final repo = ref.read(repoProvider);
-        final id = const Uuid().v4();
-        final chave = 'foto_$id';
         try {
-          await repo.guardarBlob(chave, bytes);
-          await repo.guardarFoto(Foto(
-            id: id,
-            pacienteId: widget.id,
-            caminho: chave,
-            angulo: meta.angulo,
-            momento: meta.momento,
-            tiradaEm: DateTime.now(),
-          ));
+          for (final bytes in lista) {
+            final id = const Uuid().v4();
+            final chave = 'foto_$id';
+            await repo.guardarBlob(chave, bytes);
+            await repo.guardarFoto(Foto(
+              id: id,
+              pacienteId: widget.id,
+              caminho: chave,
+              angulo: meta.angulo,
+              momento: meta.momento,
+              tiradaEm: meta.data,
+            ));
+          }
         } catch (e, st) {
           if (mounted) {
             await avisarErro(context,
@@ -320,15 +338,23 @@ class _FotosPageState extends ConsumerState<FotosPage>
 }
 
 class _Meta {
-  const _Meta(this.angulo, this.momento);
+  const _Meta(this.angulo, this.momento, this.data);
   final String angulo;
   final String momento;
+
+  /// Data em que a fotografia foi tirada (pode ser antiga, da galeria).
+  final DateTime data;
 }
 
 class _MetaSheet extends StatefulWidget {
-  const _MetaSheet({required this.bytes, required this.momentoInicial});
-  final Uint8List bytes;
+  const _MetaSheet({
+    required this.imagens,
+    required this.momentoInicial,
+    this.daGaleria = false,
+  });
+  final List<Uint8List> imagens;
   final String momentoInicial;
+  final bool daGaleria;
   @override
   State<_MetaSheet> createState() => _MetaSheetState();
 }
@@ -336,6 +362,25 @@ class _MetaSheet extends StatefulWidget {
 class _MetaSheetState extends State<_MetaSheet> {
   String _angulo = _angulos.first;
   late String _momento = widget.momentoInicial;
+  DateTime _data = DateTime.now();
+
+  int get n => widget.imagens.length;
+
+  Future<void> _escolherData() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _data,
+      firstDate: DateTime(1990),
+      lastDate: DateTime.now(),
+      locale: const Locale('pt', 'PT'),
+      helpText: 'Data em que foi tirada',
+    );
+    if (d == null) return;
+    final agora = DateTime.now();
+    // mantém a hora, para as fotografias do mesmo dia ficarem por ordem
+    setState(() => _data = DateTime(
+        d.year, d.month, d.day, agora.hour, agora.minute, agora.second));
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -348,17 +393,38 @@ class _MetaSheetState extends State<_MetaSheet> {
             children: [
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.memory(widget.bytes,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                        cacheWidth: 300),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.memory(widget.imagens.first,
+                            width: 90,
+                            height: 90,
+                            fit: BoxFit.cover,
+                            cacheWidth: 300),
+                      ),
+                      if (n > 1)
+                        Positioned(
+                          right: -6,
+                          bottom: -6,
+                          child: CircleAvatar(
+                            radius: 15,
+                            backgroundColor: AuraCores.rosa,
+                            foregroundColor: Colors.white,
+                            child: Text('$n',
+                                style: const TextStyle(
+                                    fontSize: 13, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text('Detalhes da fotografia',
+                    child: Text(
+                        n == 1
+                            ? 'Detalhes da fotografia'
+                            : 'Detalhes das $n fotografias',
                         style: fonteTitulo.copyWith(fontSize: 22)),
                   ),
                 ],
@@ -385,6 +451,36 @@ class _MetaSheetState extends State<_MetaSheet> {
                         ))
                     .toList(),
               ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _escolherData,
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(
+                    'Tirada a ${DateFormat('dd/MM/yyyy').format(_data)}'),
+              ),
+              if (widget.daGaleria)
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text(
+                    'Se as fotografias são antigas, indique a data em que '
+                    'foram tiradas.',
+                    textAlign: TextAlign.center,
+                    style:
+                        TextStyle(color: AuraCores.textoSuave, fontSize: 12.5),
+                  ),
+                ),
+              if (n > 1)
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text(
+                    'O momento, o ângulo e a data aplicam-se a todas. '
+                    'Depois pode mover cada uma para ANTES ou DEPOIS, '
+                    'ao abri-la.',
+                    textAlign: TextAlign.center,
+                    style:
+                        TextStyle(color: AuraCores.textoSuave, fontSize: 12.5),
+                  ),
+                ),
               const SizedBox(height: 20),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -392,8 +488,10 @@ class _MetaSheetState extends State<_MetaSheet> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 onPressed: () =>
-                    Navigator.pop(context, _Meta(_angulo, _momento)),
-                child: Text('Guardar em ${_momento.toUpperCase()}'),
+                    Navigator.pop(context, _Meta(_angulo, _momento, _data)),
+                child: Text(n == 1
+                    ? 'Guardar em ${_momento.toUpperCase()}'
+                    : 'Guardar $n em ${_momento.toUpperCase()}'),
               ),
             ],
           ),

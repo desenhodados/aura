@@ -229,6 +229,69 @@ class Foto {
 }
 
 // ---------------------------------------------------------------------------
+// Documento em papel digitalizado (fichas e registos antigos)
+
+/// Folhas em papel (fichas, registos de tratamentos...) fotografadas e
+/// guardadas no paciente. Cada página é uma imagem encriptada (blob).
+class DocumentoPapel {
+  const DocumentoPapel({
+    required this.id,
+    required this.pacienteId,
+    required this.tipo,
+    this.descricao,
+    required this.data,
+    required this.paginas,
+    required this.criadoEm,
+  });
+  final String id;
+  final String pacienteId;
+
+  /// 'ficha' | 'tratamentos' | 'outro'
+  final String tipo;
+  final String? descricao;
+
+  /// Data do documento em papel (não a da digitalização).
+  final DateTime data;
+
+  /// Chaves das imagens das páginas, pela ordem.
+  final List<String> paginas;
+  final DateTime criadoEm;
+
+  static const tipos = {
+    'ficha': 'Ficha de avaliação',
+    'tratamentos': 'Registo de tratamentos',
+    'outro': 'Outro documento',
+  };
+
+  String get nomeTipo => tipos[tipo] ?? 'Documento';
+
+  /// "Ficha de avaliação" ou "Outro documento · Análises", por exemplo.
+  String get titulo => (descricao ?? '').trim().isEmpty
+      ? nomeTipo
+      : '$nomeTipo · ${descricao!.trim()}';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'pacienteId': pacienteId,
+        'tipo': tipo,
+        'descricao': descricao,
+        'data': data.toIso8601String(),
+        'paginas': paginas,
+        'criadoEm': criadoEm.toIso8601String(),
+      };
+
+  factory DocumentoPapel.fromJson(Map<String, dynamic> j) => DocumentoPapel(
+        id: j['id'] as String,
+        pacienteId: j['pacienteId'] as String,
+        tipo: j['tipo'] as String? ?? 'outro',
+        descricao: j['descricao'] as String?,
+        data: DateTime.parse(j['data'] as String),
+        paginas: [for (final x in (j['paginas'] as List)) x as String],
+        criadoEm: DateTime.parse(j['criadoEm'] as String),
+      );
+}
+
+// ---------------------------------------------------------------------------
 // Consulta de obesidade
 // ---------------------------------------------------------------------------
 

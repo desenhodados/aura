@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'core/armazenamento/armazenamento.dart';
 import 'core/bloqueio/bloqueio.dart';
 import 'core/bloqueio/ecra_bloqueio.dart';
 import 'core/key_store.dart';
@@ -24,6 +25,8 @@ import 'features/obesidade/obesidade_page.dart';
 import 'features/recomendacoes/recomendacoes_page.dart';
 
 import 'features/copia/copia_page.dart';
+import 'features/papel/digitalizar_page.dart';
+import 'features/papel/papeis_page.dart';
 import 'features/ficha/ficha_form_page.dart';
 import 'features/ficha/ficha_pdf_page.dart';
 import 'features/fotos/comparador_page.dart';
@@ -88,6 +91,8 @@ class _AuraArranqueState extends State<AuraArranque> {
     final repo = await Repositorio.abrir(chave);
     KeyStore.emUso = chave;
     Haptica.ativa = repo.hapticaAtiva;
+    // pede ao navegador para não apagar os dados sozinho (só na web)
+    pedirArmazenamentoPersistente();
     if (mounted) setState(() => _repo = repo);
   }
 
@@ -126,6 +131,16 @@ final _router = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/copia', builder: (_, __) => const CopiaPage()),
+    GoRoute(
+        path: '/digitalizar', builder: (_, __) => const DigitalizarPage()),
+    GoRoute(
+      path: '/paciente/:id/digitalizar',
+      builder: (_, s) => DigitalizarPage(pacienteId: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/paciente/:id/papeis',
+      builder: (_, s) => PapeisPage(id: s.pathParameters['id']!),
+    ),
     GoRoute(
         path: '/aniversarios', builder: (_, __) => const AniversariosPage()),
     GoRoute(

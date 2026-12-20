@@ -33,6 +33,7 @@ class PacientePage extends ConsumerWidget {
         ref.watch(tratamentosRealizadosProvider(id)).valueOrNull ?? [];
     final consTrat =
         ref.watch(consentimentosTratProvider(id)).valueOrNull ?? [];
+    final papeis = ref.watch(documentosPapelProvider(id)).valueOrNull ?? [];
     if (p == null) {
       return const Scaffold(body: AuraCarregar());
     }
@@ -232,6 +233,16 @@ class PacientePage extends ConsumerWidget {
             titulo: 'Recomendações pós-tratamento',
             subtitulo: 'Enviar por WhatsApp, e-mail ou PDF',
             aoTocar: () => context.abrir('/paciente/$id/recomendacoes'),
+          ),
+          _CartaoAcao(
+            icone: Icons.document_scanner_outlined,
+            titulo: 'Documentos em papel',
+            subtitulo: papeis.isEmpty
+                ? 'Fotografar fichas e registos de tratamentos em papel'
+                : '${papeis.length} documento(s) digitalizado(s)',
+            aoTocar: () => context.abrir(papeis.isEmpty
+                ? '/paciente/$id/digitalizar'
+                : '/paciente/$id/papeis'),
           ),
           if (ficha == null)
             AuraCard(

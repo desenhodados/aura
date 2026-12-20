@@ -20,6 +20,7 @@ class Repositorio {
     required Box<String> modelos,
     required Box<String> consTrat,
     required Box<String> tratamentos,
+    required Box<String> papeis,
   })  : _pacientes = pacientes,
         _fichas = fichas,
         _consentimentos = consentimentos,
@@ -29,7 +30,8 @@ class Repositorio {
         _consultasOb = consultasOb,
         _modelos = modelos,
         _consTrat = consTrat,
-        _tratamentos = tratamentos;
+        _tratamentos = tratamentos,
+        _papeis = papeis;
 
   final Box<String> _pacientes;
   final Box<String> _fichas;
@@ -41,6 +43,9 @@ class Repositorio {
   final Box<String> _modelos;
   final Box<String> _consTrat;
   final Box<String> _tratamentos;
+
+  /// Documentos em papel digitalizados.
+  final Box<String> _papeis;
   final Map<String, Uint8List> _cache = {};
 
   static Future<Repositorio> abrir(List<int> chave) async {
@@ -61,6 +66,7 @@ class Repositorio {
       modelos: await caixa('modelos'),
       consTrat: await caixa('cons_trat'),
       tratamentos: await caixa('tratamentos'),
+      papeis: await caixa('papeis'),
     );
     await r._semearModelos();
     await r._migrarModelosMedico();
@@ -293,6 +299,9 @@ class Repositorio {
     for (final x in trs) {
       await apagarTratamentoRealizado(x);
     }
+    for (final d in _documentosPapelDe(id)) {
+      await apagarDocumentoPapel(d);
+    }
     await _fichas.delete(id);
     await _pacientes.delete(id);
     // os registos apagados ficavam no ficheiro (cifrados) até à próxima
@@ -305,6 +314,7 @@ class Repositorio {
       _consultasOb,
       _consTrat,
       _tratamentos,
+      _papeis,
     ]) {
       await b.compact();
     }
@@ -456,6 +466,27 @@ class Repositorio {
     }
   }
 
+  // ---------- documentos em papel digitalizados ----------
+  List<DocumentoPapel> _documentosPapelDe(String pacienteId) => _papeis.values
+      .map((s) => DocumentoPapel.fromJson(_m(s)))
+      .where((d) => d.pacienteId == pacienteId)
+      .toList()
+    ..sort((a, b) => b.data.compareTo(a.data));
+
+  Stream<List<DocumentoPapel>> documentosPapel(String pacienteId) =>
+      _observar<List<DocumentoPapel>>(
+          _papeis, () => _documentosPapelDe(pacienteId));
+
+  Future<void> guardarDocumentoPapel(DocumentoPapel d) =>
+      _papeis.put(d.id, jsonEncode(d.toJson()));
+
+  Future<void> apagarDocumentoPapel(DocumentoPapel d) async {
+    for (final p in d.paginas) {
+      await apagarBlob(p);
+    }
+    await _papeis.delete(d.id);
+  }
+
   // ---------- consultas de obesidade ----------
   Stream<List<ConsultaObesidade>> consultasObesidade(String pacienteId) =>
       _observar<List<ConsultaObesidade>>(_consultasOb, () {
@@ -596,6 +627,7 @@ class Repositorio {
       'modelos': _modelos.values.map(_m).toList(),
       'consentimentosTrat': _consTrat.values.map(_m).toList(),
       'tratamentosRealizados': _tratamentos.values.map(_m).toList(),
+      'documentosPapel': _papeis.values.map(_m).toList(),
       'medicos': _meta.get('medicos'),
       'medicoAtivo': _meta.get('medicoAtivo'),
       'blobs': blobs,
@@ -660,6 +692,7 @@ class Repositorio {
     registos('modelos', Modelo.fromJson);
     registos('consentimentosTrat', ConsentimentoTratamento.fromJson);
     registos('tratamentosRealizados', TratamentoRealizado.fromJson);
+    registos('documentosPapel', DocumentoPapel.fromJson);
     final blobs = d['blobs'];
     if (blobs != null) {
       if (blobs is! Map) throw const FormatException('Cópia danificada.');
@@ -696,6 +729,7 @@ class Repositorio {
       await _modelos.clear();
       await _consTrat.clear();
       await _tratamentos.clear();
+      await _papeis.clear();
       await _blobs.clear();
       await _meta.delete('assinaturaMedica');
       await _meta.delete('perfilMedico');
@@ -730,6 +764,9 @@ class Repositorio {
     }
     for (final m in lista('tratamentosRealizados')) {
       await _tratamentos.put(m['id'] as String, jsonEncode(m));
+    }
+    for (final m in lista('documentosPapel')) {
+      await _papeis.put(m['id'] as String, jsonEncode(m));
     }
     final blobs = Map<String, dynamic>.from((d['blobs'] as Map?) ?? const {});
     for (final e in blobs.entries) {
