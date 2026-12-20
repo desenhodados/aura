@@ -25,6 +25,8 @@ import 'features/obesidade/obesidade_page.dart';
 import 'features/recomendacoes/recomendacoes_page.dart';
 
 import 'features/copia/copia_page.dart';
+import 'features/papel/digitalizar_page.dart';
+import 'features/papel/papeis_page.dart';
 import 'features/ficha/ficha_form_page.dart';
 import 'features/ficha/ficha_pdf_page.dart';
 import 'features/fotos/comparador_page.dart';
@@ -129,6 +131,16 @@ final _router = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/copia', builder: (_, __) => const CopiaPage()),
+    GoRoute(
+        path: '/digitalizar', builder: (_, __) => const DigitalizarPage()),
+    GoRoute(
+      path: '/paciente/:id/digitalizar',
+      builder: (_, s) => DigitalizarPage(pacienteId: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/paciente/:id/papeis',
+      builder: (_, s) => PapeisPage(id: s.pathParameters['id']!),
+    ),
     GoRoute(
         path: '/aniversarios', builder: (_, __) => const AniversariosPage()),
     GoRoute(

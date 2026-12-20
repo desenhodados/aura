@@ -89,3 +89,8 @@ final estadoBloqueioProvider = FutureProvider<EstadoBloqueio>((ref) async {
     protegeChave: ativo && await Bloqueio.protegeChave(),
   );
 });
+
+/// Documentos em papel digitalizados de um paciente (mais recentes primeiro).
+final documentosPapelProvider =
+    StreamProvider.family<List<DocumentoPapel>, String>(
+        (ref, id) => ref.watch(repoProvider).documentosPapel(id));

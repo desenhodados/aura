@@ -97,6 +97,13 @@ class ConfiguracoesPage extends ConsumerWidget {
                 'Consentimentos informados e recomendações pós-tratamento',
             onTap: () => context.abrir('/modelos'),
           ),
+          _item(
+            icone: Icons.document_scanner_outlined,
+            titulo: 'Digitalizar papel',
+            subtitulo: 'Fotografar fichas e registos de tratamentos em papel '
+                'e guardá-los no paciente',
+            onTap: () => context.abrir('/digitalizar'),
+          ),
 
           // ---------- Dados ----------
           // ---------- Segurança ----------
