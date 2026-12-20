@@ -266,7 +266,8 @@ class _DigitalizarPageState extends ConsumerState<DigitalizarPage> {
             _Titulo(widget.pacienteId == null ? '3. Páginas' : 'Páginas'),
             Text(
               'Dica: pouse a folha numa mesa com boa luz e fotografe de cima, '
-              'com a folha a ocupar todo o ecrã.',
+              'com a folha a ocupar todo o ecrã. Se já tem as folhas '
+              'fotografadas, toque em "Da galeria" e escolha várias de uma vez.',
               style: TextStyle(color: suave, fontSize: 13, height: 1.35),
             ),
             const SizedBox(height: 12),
